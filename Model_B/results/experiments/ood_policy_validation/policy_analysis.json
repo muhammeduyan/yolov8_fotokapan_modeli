@@ -1,0 +1,966 @@
+{
+  "dataset": {
+    "root": "PROJECT_ROOT/data\\prepared\\v0.3_multispecies_demo_clean_v2",
+    "split": "val",
+    "images": 753,
+    "labels_are_external": true,
+    "test_split_used": false
+  },
+  "provenance_warning": "Bu validation bölümü clean_v2 eğitim/kalibrasyon kayıtlarıyla tam bağımsız olduğu kanıtlanamadığı için sonuçlar keşifseldir; üretim politikası seçimi olarak kullanılmamalıdır.",
+  "unknown_validation": {
+    "available": false,
+    "reason": "Model B sınıflarından bağımsız, etiketli ve kalibrasyondan ayrılmış UNKNOWN veri kümesi yok."
+  },
+  "detector": {
+    "weights": "Model_B/models\\multispecies_v0.3_demo\\best.pt",
+    "settings": {
+      "conf": 0.25,
+      "iou": 0.7,
+      "imgsz": 640,
+      "max_det": 300
+    },
+    "mean_seconds_per_image": 1.1142953391773454
+  },
+  "policies": [
+    {
+      "policy": "baseline_yolo",
+      "description": "OOD kapalı: frozen YOLO kutuları doğrudan değerlendirilir.",
+      "images": 753,
+      "raw_ood_candidates": null,
+      "accepted_predictions": 1137,
+      "current_known": null,
+      "current_review": null,
+      "current_unknown": null,
+      "review_rate": null,
+      "baseline_tp_candidates": null,
+      "baseline_tp_candidates_rejected_by_policy": null,
+      "baseline_tp_candidates_rejected_by_class": {},
+      "IoU0.50": {
+        "TP": 933,
+        "FP": 204,
+        "FN": 400,
+        "precision": 0.820580474934037,
+        "recall": 0.6999249812453113,
+        "F1": 0.7554655870445344
+      },
+      "IoU0.75": {
+        "TP": 797,
+        "FP": 340,
+        "FN": 536,
+        "precision": 0.7009674582233949,
+        "recall": 0.5978994748687172,
+        "F1": 0.6453441295546558
+      },
+      "custom_map": {
+        "mAP50": 0.7191827857132156,
+        "mAP50-95": 0.550366106455159
+      },
+      "per_class": {
+        "wild_boar": {
+          "IoU0.50": {
+            "TP": 213,
+            "FP": 24,
+            "FN": 40,
+            "precision": 0.8987341772151899,
+            "recall": 0.841897233201581,
+            "F1": 0.8693877551020408
+          },
+          "IoU0.75": {
+            "TP": 196,
+            "FP": 41,
+            "FN": 57,
+            "precision": 0.8270042194092827,
+            "recall": 0.7747035573122529,
+            "F1": 0.7999999999999999
+          },
+          "AP50": 0.835611896771762,
+          "mAP50-95": 0.6599837425800155,
+          "baseline_tp_candidates": null,
+          "baseline_tp_candidates_rejected": null
+        },
+        "wild_goat": {
+          "IoU0.50": {
+            "TP": 308,
+            "FP": 99,
+            "FN": 236,
+            "precision": 0.7567567567567568,
+            "recall": 0.5661764705882353,
+            "F1": 0.647739221871714
+          },
+          "IoU0.75": {
+            "TP": 239,
+            "FP": 168,
+            "FN": 305,
+            "precision": 0.5872235872235873,
+            "recall": 0.43933823529411764,
+            "F1": 0.5026288117770769
+          },
+          "AP50": 0.5337962077451972,
+          "mAP50-95": 0.37925755314362336,
+          "baseline_tp_candidates": null,
+          "baseline_tp_candidates_rejected": null
+        },
+        "equus_quagga": {
+          "IoU0.50": {
+            "TP": 206,
+            "FP": 30,
+            "FN": 77,
+            "precision": 0.8728813559322034,
+            "recall": 0.7279151943462897,
+            "F1": 0.7938342967244701
+          },
+          "IoU0.75": {
+            "TP": 181,
+            "FP": 55,
+            "FN": 102,
+            "precision": 0.7669491525423728,
+            "recall": 0.6395759717314488,
+            "F1": 0.6974951830443159
+          },
+          "AP50": 0.7132280253993233,
+          "mAP50-95": 0.5512374526580416,
+          "baseline_tp_candidates": null,
+          "baseline_tp_candidates_rejected": null
+        },
+        "loxodonta_africana": {
+          "IoU0.50": {
+            "TP": 206,
+            "FP": 51,
+            "FN": 47,
+            "precision": 0.8015564202334631,
+            "recall": 0.8142292490118577,
+            "F1": 0.807843137254902
+          },
+          "IoU0.75": {
+            "TP": 181,
+            "FP": 76,
+            "FN": 72,
+            "precision": 0.7042801556420234,
+            "recall": 0.7154150197628458,
+            "F1": 0.7098039215686275
+          },
+          "AP50": 0.7940950129365804,
+          "mAP50-95": 0.610985677438956,
+          "baseline_tp_candidates": null,
+          "baseline_tp_candidates_rejected": null
+        }
+      }
+    },
+    {
+      "policy": "current_frozen",
+      "description": "Üretimdeki mevcut karar: yalnızca final KNOWN kutuları kabul edilir.",
+      "images": 753,
+      "raw_ood_candidates": 1137,
+      "accepted_predictions": 734,
+      "current_known": 734,
+      "current_review": 357,
+      "current_unknown": 46,
+      "review_rate": 0.31398416886543534,
+      "baseline_tp_candidates": 933,
+      "baseline_tp_candidates_rejected_by_policy": 269,
+      "baseline_tp_candidates_rejected_by_class": {
+        "wild_goat": 155,
+        "equus_quagga": 45,
+        "loxodonta_africana": 31,
+        "wild_boar": 38
+      },
+      "IoU0.50": {
+        "TP": 682,
+        "FP": 52,
+        "FN": 651,
+        "precision": 0.9291553133514986,
+        "recall": 0.5116279069767442,
+        "F1": 0.6598935655539429
+      },
+      "IoU0.75": {
+        "TP": 623,
+        "FP": 111,
+        "FN": 710,
+        "precision": 0.8487738419618529,
+        "recall": 0.4673668417104276,
+        "F1": 0.6028059990324142
+      },
+      "custom_map": {
+        "mAP50": 0.571803186142727,
+        "mAP50-95": 0.4579843793174842
+      },
+      "per_class": {
+        "wild_boar": {
+          "IoU0.50": {
+            "TP": 188,
+            "FP": 10,
+            "FN": 65,
+            "precision": 0.9494949494949495,
+            "recall": 0.7430830039525692,
+            "F1": 0.8337028824833703
+          },
+          "IoU0.75": {
+            "TP": 177,
+            "FP": 21,
+            "FN": 76,
+            "precision": 0.8939393939393939,
+            "recall": 0.6996047430830039,
+            "F1": 0.7849223946784922
+          },
+          "AP50": 0.7407813367474814,
+          "mAP50-95": 0.598198953625152,
+          "baseline_tp_candidates": 213,
+          "baseline_tp_candidates_rejected": 38
+        },
+        "wild_goat": {
+          "IoU0.50": {
+            "TP": 154,
+            "FP": 17,
+            "FN": 390,
+            "precision": 0.9005847953216374,
+            "recall": 0.28308823529411764,
+            "F1": 0.43076923076923074
+          },
+          "IoU0.75": {
+            "TP": 137,
+            "FP": 34,
+            "FN": 407,
+            "precision": 0.8011695906432749,
+            "recall": 0.25183823529411764,
+            "F1": 0.3832167832167832
+          },
+          "AP50": 0.2841170592065946,
+          "mAP50-95": 0.22470321167049395,
+          "baseline_tp_candidates": 308,
+          "baseline_tp_candidates_rejected": 155
+        },
+        "equus_quagga": {
+          "IoU0.50": {
+            "TP": 161,
+            "FP": 8,
+            "FN": 122,
+            "precision": 0.9526627218934911,
+            "recall": 0.568904593639576,
+            "F1": 0.7123893805309736
+          },
+          "IoU0.75": {
+            "TP": 150,
+            "FP": 19,
+            "FN": 133,
+            "precision": 0.8875739644970414,
+            "recall": 0.5300353356890459,
+            "F1": 0.6637168141592921
+          },
+          "AP50": 0.5642334419777381,
+          "mAP50-95": 0.4628848286875056,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 45
+        },
+        "loxodonta_africana": {
+          "IoU0.50": {
+            "TP": 179,
+            "FP": 17,
+            "FN": 74,
+            "precision": 0.9132653061224489,
+            "recall": 0.7075098814229249,
+            "F1": 0.7973273942093541
+          },
+          "IoU0.75": {
+            "TP": 159,
+            "FP": 37,
+            "FN": 94,
+            "precision": 0.8112244897959183,
+            "recall": 0.6284584980237155,
+            "F1": 0.7082405345211582
+          },
+          "AP50": 0.6980809066390935,
+          "mAP50-95": 0.5461505232867854,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 31
+        }
+      }
+    },
+    {
+      "policy": "e3_species_080",
+      "description": "Orijinal B=REVIEW adayında aynı katalog türü ve SpeciesNet skoru >= 0.80 ise kabul.",
+      "images": 753,
+      "raw_ood_candidates": 1137,
+      "accepted_predictions": 751,
+      "current_known": 734,
+      "current_review": 357,
+      "current_unknown": 46,
+      "review_rate": 0.31398416886543534,
+      "baseline_tp_candidates": 933,
+      "baseline_tp_candidates_rejected_by_policy": 262,
+      "baseline_tp_candidates_rejected_by_class": {
+        "wild_goat": 148,
+        "equus_quagga": 45,
+        "loxodonta_africana": 31,
+        "wild_boar": 38
+      },
+      "IoU0.50": {
+        "TP": 691,
+        "FP": 60,
+        "FN": 642,
+        "precision": 0.9201065246338216,
+        "recall": 0.5183795948987246,
+        "F1": 0.663147792706334
+      },
+      "IoU0.75": {
+        "TP": 629,
+        "FP": 122,
+        "FN": 704,
+        "precision": 0.8375499334221038,
+        "recall": 0.47186796699174793,
+        "F1": 0.6036468330134357
+      },
+      "custom_map": {
+        "mAP50": 0.576443604311492,
+        "mAP50-95": 0.46064096607750715
+      },
+      "per_class": {
+        "wild_boar": {
+          "IoU0.50": {
+            "TP": 188,
+            "FP": 10,
+            "FN": 65,
+            "precision": 0.9494949494949495,
+            "recall": 0.7430830039525692,
+            "F1": 0.8337028824833703
+          },
+          "IoU0.75": {
+            "TP": 177,
+            "FP": 21,
+            "FN": 76,
+            "precision": 0.8939393939393939,
+            "recall": 0.6996047430830039,
+            "F1": 0.7849223946784922
+          },
+          "AP50": 0.7407813367474814,
+          "mAP50-95": 0.598198953625152,
+          "baseline_tp_candidates": 213,
+          "baseline_tp_candidates_rejected": 38
+        },
+        "wild_goat": {
+          "IoU0.50": {
+            "TP": 162,
+            "FP": 21,
+            "FN": 382,
+            "precision": 0.8852459016393442,
+            "recall": 0.2977941176470588,
+            "F1": 0.4456671251719395
+          },
+          "IoU0.75": {
+            "TP": 142,
+            "FP": 41,
+            "FN": 402,
+            "precision": 0.7759562841530054,
+            "recall": 0.2610294117647059,
+            "F1": 0.39064649243466304
+          },
+          "AP50": 0.29413703165425586,
+          "mAP50-95": 0.23344904301847777,
+          "baseline_tp_candidates": 308,
+          "baseline_tp_candidates_rejected": 148
+        },
+        "equus_quagga": {
+          "IoU0.50": {
+            "TP": 162,
+            "FP": 10,
+            "FN": 121,
+            "precision": 0.9418604651162791,
+            "recall": 0.5724381625441696,
+            "F1": 0.712087912087912
+          },
+          "IoU0.75": {
+            "TP": 150,
+            "FP": 22,
+            "FN": 133,
+            "precision": 0.872093023255814,
+            "recall": 0.5300353356890459,
+            "F1": 0.6593406593406593
+          },
+          "AP50": 0.573026788170054,
+          "mAP50-95": 0.4632567317353355,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 45
+        },
+        "loxodonta_africana": {
+          "IoU0.50": {
+            "TP": 179,
+            "FP": 19,
+            "FN": 74,
+            "precision": 0.9040404040404041,
+            "recall": 0.7075098814229249,
+            "F1": 0.7937915742793792
+          },
+          "IoU0.75": {
+            "TP": 160,
+            "FP": 38,
+            "FN": 93,
+            "precision": 0.8080808080808081,
+            "recall": 0.6324110671936759,
+            "F1": 0.7095343680709535
+          },
+          "AP50": 0.6978292606741767,
+          "mAP50-95": 0.5476591359310633,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 31
+        }
+      }
+    },
+    {
+      "policy": "e3_species_085",
+      "description": "Orijinal B=REVIEW adayında aynı katalog türü ve SpeciesNet skoru >= 0.85 ise kabul.",
+      "images": 753,
+      "raw_ood_candidates": 1137,
+      "accepted_predictions": 746,
+      "current_known": 734,
+      "current_review": 357,
+      "current_unknown": 46,
+      "review_rate": 0.31398416886543534,
+      "baseline_tp_candidates": 933,
+      "baseline_tp_candidates_rejected_by_policy": 264,
+      "baseline_tp_candidates_rejected_by_class": {
+        "wild_goat": 150,
+        "equus_quagga": 45,
+        "loxodonta_africana": 31,
+        "wild_boar": 38
+      },
+      "IoU0.50": {
+        "TP": 688,
+        "FP": 58,
+        "FN": 645,
+        "precision": 0.9222520107238605,
+        "recall": 0.5161290322580645,
+        "F1": 0.6618566618566618
+      },
+      "IoU0.75": {
+        "TP": 626,
+        "FP": 120,
+        "FN": 707,
+        "precision": 0.839142091152815,
+        "recall": 0.4696174043510878,
+        "F1": 0.6022126022126022
+      },
+      "custom_map": {
+        "mAP50": 0.5765751179075382,
+        "mAP50-95": 0.45910353256160447
+      },
+      "per_class": {
+        "wild_boar": {
+          "IoU0.50": {
+            "TP": 188,
+            "FP": 10,
+            "FN": 65,
+            "precision": 0.9494949494949495,
+            "recall": 0.7430830039525692,
+            "F1": 0.8337028824833703
+          },
+          "IoU0.75": {
+            "TP": 177,
+            "FP": 21,
+            "FN": 76,
+            "precision": 0.8939393939393939,
+            "recall": 0.6996047430830039,
+            "F1": 0.7849223946784922
+          },
+          "AP50": 0.7407813367474814,
+          "mAP50-95": 0.598198953625152,
+          "baseline_tp_candidates": 213,
+          "baseline_tp_candidates_rejected": 38
+        },
+        "wild_goat": {
+          "IoU0.50": {
+            "TP": 159,
+            "FP": 21,
+            "FN": 385,
+            "precision": 0.8833333333333333,
+            "recall": 0.2922794117647059,
+            "F1": 0.4392265193370166
+          },
+          "IoU0.75": {
+            "TP": 140,
+            "FP": 40,
+            "FN": 404,
+            "precision": 0.7777777777777778,
+            "recall": 0.25735294117647056,
+            "F1": 0.3867403314917127
+          },
+          "AP50": 0.2937932609862623,
+          "mAP50-95": 0.22836280696074346,
+          "baseline_tp_candidates": 308,
+          "baseline_tp_candidates_rejected": 150
+        },
+        "equus_quagga": {
+          "IoU0.50": {
+            "TP": 162,
+            "FP": 9,
+            "FN": 121,
+            "precision": 0.9473684210526315,
+            "recall": 0.5724381625441696,
+            "F1": 0.7136563876651981
+          },
+          "IoU0.75": {
+            "TP": 150,
+            "FP": 21,
+            "FN": 133,
+            "precision": 0.8771929824561403,
+            "recall": 0.5300353356890459,
+            "F1": 0.6607929515418502
+          },
+          "AP50": 0.5738966132222325,
+          "mAP50-95": 0.46383497953669306,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 45
+        },
+        "loxodonta_africana": {
+          "IoU0.50": {
+            "TP": 179,
+            "FP": 18,
+            "FN": 74,
+            "precision": 0.9086294416243654,
+            "recall": 0.7075098814229249,
+            "F1": 0.7955555555555556
+          },
+          "IoU0.75": {
+            "TP": 159,
+            "FP": 38,
+            "FN": 94,
+            "precision": 0.8071065989847716,
+            "recall": 0.6284584980237155,
+            "F1": 0.7066666666666667
+          },
+          "AP50": 0.6978292606741767,
+          "mAP50-95": 0.5460173901238294,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 31
+        }
+      }
+    },
+    {
+      "policy": "high_conf_knownness_rescue",
+      "description": "REVIEW kutusunda YOLO confidence >= 0.90 ve knownness >= 0.95 ise kabul.",
+      "images": 753,
+      "raw_ood_candidates": 1137,
+      "accepted_predictions": 752,
+      "current_known": 734,
+      "current_review": 357,
+      "current_unknown": 46,
+      "review_rate": 0.31398416886543534,
+      "baseline_tp_candidates": 933,
+      "baseline_tp_candidates_rejected_by_policy": 251,
+      "baseline_tp_candidates_rejected_by_class": {
+        "wild_goat": 143,
+        "equus_quagga": 40,
+        "loxodonta_africana": 30,
+        "wild_boar": 38
+      },
+      "IoU0.50": {
+        "TP": 699,
+        "FP": 53,
+        "FN": 634,
+        "precision": 0.9295212765957447,
+        "recall": 0.5243810952738185,
+        "F1": 0.6705035971223021
+      },
+      "IoU0.75": {
+        "TP": 640,
+        "FP": 112,
+        "FN": 693,
+        "precision": 0.851063829787234,
+        "recall": 0.48012003000750186,
+        "F1": 0.6139088729016786
+      },
+      "custom_map": {
+        "mAP50": 0.583345607280821,
+        "mAP50-95": 0.4655248456830493
+      },
+      "per_class": {
+        "wild_boar": {
+          "IoU0.50": {
+            "TP": 188,
+            "FP": 11,
+            "FN": 65,
+            "precision": 0.9447236180904522,
+            "recall": 0.7430830039525692,
+            "F1": 0.8318584070796461
+          },
+          "IoU0.75": {
+            "TP": 177,
+            "FP": 22,
+            "FN": 76,
+            "precision": 0.8894472361809045,
+            "recall": 0.6996047430830039,
+            "F1": 0.7831858407079646
+          },
+          "AP50": 0.737700929223229,
+          "mAP50-95": 0.5955386884520609,
+          "baseline_tp_candidates": 213,
+          "baseline_tp_candidates_rejected": 38
+        },
+        "wild_goat": {
+          "IoU0.50": {
+            "TP": 165,
+            "FP": 17,
+            "FN": 379,
+            "precision": 0.9065934065934066,
+            "recall": 0.30330882352941174,
+            "F1": 0.4545454545454545
+          },
+          "IoU0.75": {
+            "TP": 148,
+            "FP": 34,
+            "FN": 396,
+            "precision": 0.8131868131868132,
+            "recall": 0.27205882352941174,
+            "F1": 0.40771349862258954
+          },
+          "AP50": 0.3041298665165066,
+          "mAP50-95": 0.2426939363226746,
+          "baseline_tp_candidates": 308,
+          "baseline_tp_candidates_rejected": 143
+        },
+        "equus_quagga": {
+          "IoU0.50": {
+            "TP": 166,
+            "FP": 8,
+            "FN": 117,
+            "precision": 0.9540229885057471,
+            "recall": 0.5865724381625441,
+            "F1": 0.7264770240700219
+          },
+          "IoU0.75": {
+            "TP": 155,
+            "FP": 19,
+            "FN": 128,
+            "precision": 0.8908045977011494,
+            "recall": 0.5477031802120141,
+            "F1": 0.6783369803063457
+          },
+          "AP50": 0.5839254513686662,
+          "mAP50-95": 0.4729534158916769,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 40
+        },
+        "loxodonta_africana": {
+          "IoU0.50": {
+            "TP": 180,
+            "FP": 17,
+            "FN": 73,
+            "precision": 0.9137055837563451,
+            "recall": 0.7114624505928854,
+            "F1": 0.8
+          },
+          "IoU0.75": {
+            "TP": 160,
+            "FP": 37,
+            "FN": 93,
+            "precision": 0.8121827411167513,
+            "recall": 0.6324110671936759,
+            "F1": 0.7111111111111111
+          },
+          "AP50": 0.707626182014882,
+          "mAP50-95": 0.5509133420657848,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 30
+        }
+      }
+    },
+    {
+      "policy": "wild_goat_high_conf_rescue",
+      "description": "Yalnızca wild_goat için YOLO confidence >= 0.90 ve knownness >= 0.95 rescue.",
+      "images": 753,
+      "raw_ood_candidates": 1137,
+      "accepted_predictions": 745,
+      "current_known": 734,
+      "current_review": 357,
+      "current_unknown": 46,
+      "review_rate": 0.31398416886543534,
+      "baseline_tp_candidates": 933,
+      "baseline_tp_candidates_rejected_by_policy": 258,
+      "baseline_tp_candidates_rejected_by_class": {
+        "wild_goat": 144,
+        "equus_quagga": 45,
+        "loxodonta_africana": 31,
+        "wild_boar": 38
+      },
+      "IoU0.50": {
+        "TP": 693,
+        "FP": 52,
+        "FN": 640,
+        "precision": 0.9302013422818792,
+        "recall": 0.5198799699924981,
+        "F1": 0.666987487969201
+      },
+      "IoU0.75": {
+        "TP": 634,
+        "FP": 111,
+        "FN": 699,
+        "precision": 0.851006711409396,
+        "recall": 0.47561890472618157,
+        "F1": 0.6102021174205967
+      },
+      "custom_map": {
+        "mAP50": 0.5768063879702049,
+        "mAP50-95": 0.46248206048052937
+      },
+      "per_class": {
+        "wild_boar": {
+          "IoU0.50": {
+            "TP": 188,
+            "FP": 10,
+            "FN": 65,
+            "precision": 0.9494949494949495,
+            "recall": 0.7430830039525692,
+            "F1": 0.8337028824833703
+          },
+          "IoU0.75": {
+            "TP": 177,
+            "FP": 21,
+            "FN": 76,
+            "precision": 0.8939393939393939,
+            "recall": 0.6996047430830039,
+            "F1": 0.7849223946784922
+          },
+          "AP50": 0.7407813367474814,
+          "mAP50-95": 0.598198953625152,
+          "baseline_tp_candidates": 213,
+          "baseline_tp_candidates_rejected": 38
+        },
+        "wild_goat": {
+          "IoU0.50": {
+            "TP": 165,
+            "FP": 17,
+            "FN": 379,
+            "precision": 0.9065934065934066,
+            "recall": 0.30330882352941174,
+            "F1": 0.4545454545454545
+          },
+          "IoU0.75": {
+            "TP": 148,
+            "FP": 34,
+            "FN": 396,
+            "precision": 0.8131868131868132,
+            "recall": 0.27205882352941174,
+            "F1": 0.40771349862258954
+          },
+          "AP50": 0.3041298665165066,
+          "mAP50-95": 0.2426939363226746,
+          "baseline_tp_candidates": 308,
+          "baseline_tp_candidates_rejected": 144
+        },
+        "equus_quagga": {
+          "IoU0.50": {
+            "TP": 161,
+            "FP": 8,
+            "FN": 122,
+            "precision": 0.9526627218934911,
+            "recall": 0.568904593639576,
+            "F1": 0.7123893805309736
+          },
+          "IoU0.75": {
+            "TP": 150,
+            "FP": 19,
+            "FN": 133,
+            "precision": 0.8875739644970414,
+            "recall": 0.5300353356890459,
+            "F1": 0.6637168141592921
+          },
+          "AP50": 0.5642334419777381,
+          "mAP50-95": 0.4628848286875056,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 45
+        },
+        "loxodonta_africana": {
+          "IoU0.50": {
+            "TP": 179,
+            "FP": 17,
+            "FN": 74,
+            "precision": 0.9132653061224489,
+            "recall": 0.7075098814229249,
+            "F1": 0.7973273942093541
+          },
+          "IoU0.75": {
+            "TP": 159,
+            "FP": 37,
+            "FN": 94,
+            "precision": 0.8112244897959183,
+            "recall": 0.6284584980237155,
+            "F1": 0.7082405345211582
+          },
+          "AP50": 0.6980809066390935,
+          "mAP50-95": 0.5461505232867854,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 31
+        }
+      }
+    },
+    {
+      "policy": "e2_veto_relaxed",
+      "description": "B adayı bilinen bir sınıf ve SpeciesNet aynı sınıfı >= 0.80 ile destekliyorsa E2 veto etkisini kaldırır.",
+      "images": 753,
+      "raw_ood_candidates": 1137,
+      "accepted_predictions": 764,
+      "current_known": 734,
+      "current_review": 357,
+      "current_unknown": 46,
+      "review_rate": 0.31398416886543534,
+      "baseline_tp_candidates": 933,
+      "baseline_tp_candidates_rejected_by_policy": 245,
+      "baseline_tp_candidates_rejected_by_class": {
+        "wild_goat": 140,
+        "loxodonta_africana": 30,
+        "equus_quagga": 41,
+        "wild_boar": 34
+      },
+      "IoU0.50": {
+        "TP": 706,
+        "FP": 58,
+        "FN": 627,
+        "precision": 0.9240837696335078,
+        "recall": 0.5296324081020255,
+        "F1": 0.6733428707677634
+      },
+      "IoU0.75": {
+        "TP": 645,
+        "FP": 119,
+        "FN": 688,
+        "precision": 0.8442408376963351,
+        "recall": 0.4838709677419355,
+        "F1": 0.6151645207439199
+      },
+      "custom_map": {
+        "mAP50": 0.588743439635799,
+        "mAP50-95": 0.4682878316775512
+      },
+      "per_class": {
+        "wild_boar": {
+          "IoU0.50": {
+            "TP": 192,
+            "FP": 10,
+            "FN": 61,
+            "precision": 0.9504950495049505,
+            "recall": 0.758893280632411,
+            "F1": 0.8439560439560438
+          },
+          "IoU0.75": {
+            "TP": 180,
+            "FP": 22,
+            "FN": 73,
+            "precision": 0.8910891089108911,
+            "recall": 0.7114624505928854,
+            "F1": 0.7912087912087913
+          },
+          "AP50": 0.7509480594200406,
+          "mAP50-95": 0.6078116875647244,
+          "baseline_tp_candidates": 213,
+          "baseline_tp_candidates_rejected": 34
+        },
+        "wild_goat": {
+          "IoU0.50": {
+            "TP": 169,
+            "FP": 22,
+            "FN": 375,
+            "precision": 0.8848167539267016,
+            "recall": 0.31066176470588236,
+            "F1": 0.45986394557823124
+          },
+          "IoU0.75": {
+            "TP": 151,
+            "FP": 40,
+            "FN": 393,
+            "precision": 0.7905759162303665,
+            "recall": 0.2775735294117647,
+            "F1": 0.4108843537414966
+          },
+          "AP50": 0.3129995768785124,
+          "mAP50-95": 0.24238587382995153,
+          "baseline_tp_candidates": 308,
+          "baseline_tp_candidates_rejected": 140
+        },
+        "equus_quagga": {
+          "IoU0.50": {
+            "TP": 165,
+            "FP": 9,
+            "FN": 118,
+            "precision": 0.9482758620689655,
+            "recall": 0.5830388692579506,
+            "F1": 0.7221006564551423
+          },
+          "IoU0.75": {
+            "TP": 154,
+            "FP": 20,
+            "FN": 129,
+            "precision": 0.8850574712643678,
+            "recall": 0.5441696113074205,
+            "F1": 0.6739606126914661
+          },
+          "AP50": 0.5837471982492367,
+          "mAP50-95": 0.4725998652225904,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 41
+        },
+        "loxodonta_africana": {
+          "IoU0.50": {
+            "TP": 180,
+            "FP": 17,
+            "FN": 73,
+            "precision": 0.9137055837563451,
+            "recall": 0.7114624505928854,
+            "F1": 0.8
+          },
+          "IoU0.75": {
+            "TP": 160,
+            "FP": 37,
+            "FN": 93,
+            "precision": 0.8121827411167513,
+            "recall": 0.6324110671936759,
+            "F1": 0.7111111111111111
+          },
+          "AP50": 0.7072789239954065,
+          "mAP50-95": 0.5503539000929385,
+          "baseline_tp_candidates": 206,
+          "baseline_tp_candidates_rejected": 30
+        }
+      }
+    }
+  ],
+  "policy_definitions": {
+    "baseline_yolo": {
+      "description": "OOD kapalı"
+    },
+    "current_frozen": {
+      "description": "Üretimdeki mevcut karar: yalnızca final KNOWN kutuları kabul edilir.",
+      "kind": "current"
+    },
+    "e3_species_080": {
+      "description": "Orijinal B=REVIEW adayında aynı katalog türü ve SpeciesNet skoru >= 0.80 ise kabul.",
+      "kind": "e3_species",
+      "speciesnet_min_score": 0.8
+    },
+    "e3_species_085": {
+      "description": "Orijinal B=REVIEW adayında aynı katalog türü ve SpeciesNet skoru >= 0.85 ise kabul.",
+      "kind": "e3_species",
+      "speciesnet_min_score": 0.85
+    },
+    "high_conf_knownness_rescue": {
+      "description": "REVIEW kutusunda YOLO confidence >= 0.90 ve knownness >= 0.95 ise kabul.",
+      "kind": "high_conf_knownness",
+      "detector_min_confidence": 0.9,
+      "knownness_min": 0.95
+    },
+    "wild_goat_high_conf_rescue": {
+      "description": "Yalnızca wild_goat için YOLO confidence >= 0.90 ve knownness >= 0.95 rescue.",
+      "kind": "class_high_conf_knownness",
+      "class_name": "wild_goat",
+      "detector_min_confidence": 0.9,
+      "knownness_min": 0.95
+    },
+    "e2_veto_relaxed": {
+      "description": "B adayı bilinen bir sınıf ve SpeciesNet aynı sınıfı >= 0.80 ile destekliyorsa E2 veto etkisini kaldırır.",
+      "kind": "e2_relaxed",
+      "speciesnet_min_score": 0.8
+    }
+  },
+  "selection": {
+    "production_change": false,
+    "best_policy": null,
+    "reason": "UNKNOWN performansı bağımsız veriyle doğrulanmadan politika üretime alınmadı."
+  }
+}

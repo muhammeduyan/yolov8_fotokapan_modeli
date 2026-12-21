@@ -1,0 +1,17 @@
+# Değerlendirme metrikleri ve grafikler korunur.
+# Büyük/yeniden üretilebilir deney artıkları eklenmez.
+**/weights/
+**/*.pt
+**/*.pth
+**/*.bin
+**/events.out.tfevents.*
+**/*.cache
+
+# Image previews and image-level/raw analysis manifests are reproducible
+# artifacts and are not part of the reviewable result summaries.
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/comparison_images.csv
+**/rejection_analysis.csv
+**/unknown_dataset_manifest.csv

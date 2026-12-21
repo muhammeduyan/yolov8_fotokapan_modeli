@@ -1,0 +1,178 @@
+{
+  "settings": {
+    "confidence": 0.25,
+    "nms_iou": 0.7,
+    "gt_iou": [
+      0.5,
+      0.75
+    ],
+    "weights": "Model_B/models\\multispecies_v0.3_demo\\best.pt",
+    "ood": "src/ood.py simple_fusion"
+  },
+  "datasets": {
+    "model_a_dataset": {
+      "root": "Model_B/data\\model_A_Dataset",
+      "image_dir": "Model_B/data\\model_A_Dataset\\images\\resim",
+      "label_dir": "Model_B/data\\model_A_Dataset\\labels\\labels",
+      "layout": "images\\resim + labels\\labels",
+      "image_count": 300,
+      "label_count": 300,
+      "gt_boxes": 443,
+      "class_counts": {
+        "0": 443
+      },
+      "mismatches": [],
+      "extra_labels": []
+    },
+    "model_b_clean_v2": {
+      "root": "PROJECT_ROOT/data\\prepared\\v0.3_multispecies_demo_clean_v2",
+      "image_dir": "PROJECT_ROOT/data\\prepared\\v0.3_multispecies_demo_clean_v2\\images\\test",
+      "label_dir": "PROJECT_ROOT/data\\prepared\\v0.3_multispecies_demo_clean_v2\\labels\\test",
+      "layout": "images\\test + labels\\test",
+      "image_count": 378,
+      "label_count": 378,
+      "gt_boxes": 642,
+      "class_counts": {
+        "1": 273,
+        "2": 129,
+        "3": 110,
+        "0": 130
+      },
+      "mismatches": [],
+      "extra_labels": []
+    }
+  },
+  "hash_overlap": {
+    "model_a_vs_model_b_clean": 80,
+    "model_a_vs_legacy_prepared": 80
+  },
+  "results": [
+    {
+      "dataset": "model_a_dataset",
+      "ood": false,
+      "TP": 380,
+      "FP": 46,
+      "FN": 63,
+      "precision": 0.892018779342723,
+      "recall": 0.8577878103837472,
+      "F1": 0.8745684695051783,
+      "TP_IoU0.75": 362,
+      "FP_IoU0.75": 64,
+      "FN_IoU0.75": 81,
+      "F1_IoU0.75": 0.8331415420023015,
+      "mAP50": 0.7641509433962265,
+      "mAP50-95": 0.606867644311601,
+      "KNOWN": 0,
+      "REVIEW": 0,
+      "UNKNOWN": 0,
+      "rejected_correct": 0,
+      "rejected_wrong": 0,
+      "mean_seconds_per_image": 0.1659512210000927
+    },
+    {
+      "dataset": "model_a_dataset",
+      "ood": true,
+      "TP": 361,
+      "FP": 14,
+      "FN": 82,
+      "precision": 0.9626666666666667,
+      "recall": 0.8148984198645598,
+      "F1": 0.8826405867970659,
+      "TP_IoU0.75": 345,
+      "FP_IoU0.75": 30,
+      "FN_IoU0.75": 98,
+      "F1_IoU0.75": 0.843520782396088,
+      "mAP50": 0.7815709570957097,
+      "mAP50-95": 0.6248657568459548,
+      "KNOWN": 375,
+      "REVIEW": 30,
+      "UNKNOWN": 21,
+      "rejected_correct": 26,
+      "rejected_wrong": 25,
+      "mean_seconds_per_image": 1.0129419740006171
+    },
+    {
+      "dataset": "model_b_clean_v2",
+      "ood": false,
+      "TP": 469,
+      "FP": 101,
+      "FN": 173,
+      "precision": 0.8228070175438597,
+      "recall": 0.7305295950155763,
+      "F1": 0.7739273927392739,
+      "TP_IoU0.75": 394,
+      "FP_IoU0.75": 176,
+      "FN_IoU0.75": 248,
+      "F1_IoU0.75": 0.6501650165016503,
+      "mAP50": 0.6316531497970694,
+      "mAP50-95": 0.45734787894390155,
+      "KNOWN": 0,
+      "REVIEW": 0,
+      "UNKNOWN": 0,
+      "rejected_correct": 0,
+      "rejected_wrong": 0,
+      "mean_seconds_per_image": 0.07076532592801081
+    },
+    {
+      "dataset": "model_b_clean_v2",
+      "ood": true,
+      "TP": 401,
+      "FP": 38,
+      "FN": 241,
+      "precision": 0.9134396355353075,
+      "recall": 0.6246105919003115,
+      "F1": 0.7419056429232193,
+      "TP_IoU0.75": 362,
+      "FP_IoU0.75": 77,
+      "FN_IoU0.75": 280,
+      "F1_IoU0.75": 0.669750231267345,
+      "mAP50": 0.6191284149570486,
+      "mAP50-95": 0.4721939924236824,
+      "KNOWN": 439,
+      "REVIEW": 93,
+      "UNKNOWN": 38,
+      "rejected_correct": 84,
+      "rejected_wrong": 47,
+      "mean_seconds_per_image": 0.8951306444452336
+    }
+  ],
+  "details": [
+    {
+      "dataset": "model_a_dataset",
+      "ood": false,
+      "image_count": 300,
+      "predictions": 426,
+      "decisions": {}
+    },
+    {
+      "dataset": "model_a_dataset",
+      "ood": true,
+      "image_count": 300,
+      "predictions": 375,
+      "decisions": {
+        "KNOWN": 375,
+        "UNKNOWN": 21,
+        "REVIEW": 30
+      }
+    },
+    {
+      "dataset": "model_b_clean_v2",
+      "ood": false,
+      "image_count": 378,
+      "predictions": 570,
+      "decisions": {}
+    },
+    {
+      "dataset": "model_b_clean_v2",
+      "ood": true,
+      "image_count": 378,
+      "predictions": 439,
+      "decisions": {
+        "KNOWN": 439,
+        "REVIEW": 93,
+        "UNKNOWN": 38
+      }
+    }
+  ],
+  "method": "mAP is 101-point interpolated AP averaged over IoU thresholds 0.50..0.95 in steps of 0.05; OOD predictions retain YOLO confidence for ranking."
+}

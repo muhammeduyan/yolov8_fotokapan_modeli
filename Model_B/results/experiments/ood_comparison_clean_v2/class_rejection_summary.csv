@@ -1,0 +1,5 @@
+class,baseline_tp_total,baseline_fp_total,baseline_fp_accepted,baseline_fp_rejected,baseline_tp,baseline_tp_rejected,decision_known,decision_review,decision_unknown,ood_rejected_correct,ood_rejected_wrong
+wild_boar,106,15,5,10,99,7,104,14,3,7,10
+wild_goat,175,54,11,43,92,83,103,125,1,83,43
+equus_quagga,99,12,4,8,84,15,88,21,2,15,8
+loxodonta_africana,89,21,16,5,78,11,94,15,1,11,5

@@ -1,0 +1,8 @@
+species,source,images,KNOWN,REVIEW,UNKNOWN,accepted_known_boxes,accepted_known_images
+american_black_bear,ENA24,60,0,5,49,0,0
+collared_peccary,WCS,60,1,28,36,1,1
+gray_fox,ENA24,60,1,7,48,1,1
+puma,WCS,60,0,5,51,0,0
+red_fox,ENA24,60,0,9,51,0,0
+white_lipped_peccary,WCS,60,0,17,33,0,0
+white_tailed_deer,ENA24,60,0,2,70,0,0
