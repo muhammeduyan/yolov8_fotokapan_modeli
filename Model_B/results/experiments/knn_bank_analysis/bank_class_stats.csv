@@ -1,0 +1,5 @@
+class,reference_crops,reference_images,crops_per_image_mean,max_crops_per_image,prototype_similarity_median,prototype_similarity_p10,prototype_similarity_p90,source_pattern
+wild_goat,2062,560,3.68,18,0.6189,0.5277,0.7142,external_v0.1_EXT
+equus_quagga,967,560,1.73,14,0.7741,0.5201,0.8681,external_v0.1_EXT
+loxodonta_africana,917,560,1.64,9,0.6850,0.5134,0.8016,external_v0.1_EXT
+wild_boar,840,560,1.50,13,0.6783,0.5443,0.7736,local_v0.2_LOCAL

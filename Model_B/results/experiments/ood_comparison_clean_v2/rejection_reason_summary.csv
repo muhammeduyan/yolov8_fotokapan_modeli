@@ -1,0 +1,8 @@
+reason,count
+no_full_outside_species_evidence,145
+E2_preserved_not_original_B_REVIEW,97
+original_B_REVIEW_not_confirmed,85
+outside_species_confidence_too_low,27
+E3_non_REVIEW_preserved,7
+gate_knownness_too_high,2
+KNN_too_close_to_known_bank,1

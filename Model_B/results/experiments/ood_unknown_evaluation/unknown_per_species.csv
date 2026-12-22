@@ -1,0 +1,8 @@
+species,source,images,baseline_known_boxes,baseline_false_accept_image_rate,current_frozen_known,current_frozen_review,current_frozen_unknown,current_frozen_accepted_boxes,current_frozen_false_accept_image_rate,high_conf_knownness_rescue_known,high_conf_knownness_rescue_review,high_conf_knownness_rescue_unknown,high_conf_knownness_rescue_accepted_boxes,high_conf_knownness_rescue_false_accept_image_rate,e2_veto_relaxed_known,e2_veto_relaxed_review,e2_veto_relaxed_unknown,e2_veto_relaxed_accepted_boxes,e2_veto_relaxed_false_accept_image_rate
+american_black_bear,ENA24,60,54,0.7333333333333333,0,14,40,0,0.0,0,14,40,1,0.016666666666666666,0,14,40,0,0.0
+collared_peccary,WCS,60,65,0.9,0,29,36,0,0.0,0,29,36,6,0.1,0,29,36,0,0.0
+gray_fox,ENA24,60,56,0.7333333333333333,0,13,43,0,0.0,0,13,43,2,0.03333333333333333,0,13,43,0,0.0
+puma,WCS,60,56,0.8833333333333333,0,10,46,0,0.0,0,10,46,2,0.03333333333333333,0,10,46,0,0.0
+red_fox,ENA24,60,60,0.85,0,11,49,0,0.0,0,11,49,3,0.05,0,11,49,0,0.0
+white_lipped_peccary,WCS,60,50,0.6,0,12,38,0,0.0,0,12,38,1,0.016666666666666666,0,12,38,0,0.0
+white_tailed_deer,ENA24,60,72,0.95,0,20,52,0,0.0,0,20,52,4,0.06666666666666667,0,20,52,0,0.0

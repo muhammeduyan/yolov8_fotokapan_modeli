@@ -1,3 +1,5 @@
+# Model B'nin YOLOv8 eğitim, değerlendirme ve tahmin ayarları.
+# Aktif Python girişleri bu dosyadaki ağırlık, veri kümesi ve sınıf bilgilerini kullanır.
 name: model_b_multispecies_clean_v2
 task: detect
 weights: models/multispecies_v0.3_demo/best.pt

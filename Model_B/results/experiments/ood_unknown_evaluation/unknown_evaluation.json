@@ -1,0 +1,104 @@
+{
+  "dataset": {
+    "manifest": "PROJECT_ROOT/outputs\\model_b_ood\\real_ood_v1_20261102\\manifest.csv",
+    "project_root": "PROJECT_ROOT",
+    "images": 420,
+    "species_counts": {
+      "american_black_bear": 60,
+      "gray_fox": 60,
+      "red_fox": 60,
+      "white_tailed_deer": 60,
+      "collared_peccary": 60,
+      "puma": 60,
+      "white_lipped_peccary": 60
+    },
+    "source_species_counts": {
+      "ENA24:american_black_bear": 60,
+      "ENA24:gray_fox": 60,
+      "ENA24:red_fox": 60,
+      "ENA24:white_tailed_deer": 60,
+      "WCS:collared_peccary": 60,
+      "WCS:puma": 60,
+      "WCS:white_lipped_peccary": 60
+    },
+    "images_copied_into_model_b": false
+  },
+  "independence": {
+    "calibration_overlap_record": "evaluation_checks.json reports new_unknowns_in_calibration=false",
+    "source_limit": "ENA24 rows state source camera/sequence/date unavailable; independence cannot be fully certified for ENA24.",
+    "wcs_note": "WCS rows record source sequence/location and exclusion of known-taxon WCS locations.",
+    "status": "external_diagnostic_not_fully_independent",
+    "should_be_reported_as_independent_benchmark": false
+  },
+  "policies": {
+    "current_frozen": {
+      "policy": "current_frozen",
+      "images": 420,
+      "raw_candidates": 413,
+      "raw_known": 0,
+      "raw_review": 109,
+      "raw_unknown": 304,
+      "accepted_known_boxes": 0,
+      "accepted_known_images": 0,
+      "false_accept_box_rate": 0.0,
+      "false_accept_image_rate": 0.0,
+      "unknown_rejection_image_rate": 1.0,
+      "mean_seconds_per_image_baseline": 0.1621868261895586,
+      "mean_seconds_per_image_ood": 1.3708211661917933
+    },
+    "high_conf_knownness_rescue": {
+      "policy": "high_conf_knownness_rescue",
+      "images": 420,
+      "raw_candidates": 413,
+      "raw_known": 0,
+      "raw_review": 109,
+      "raw_unknown": 304,
+      "accepted_known_boxes": 19,
+      "accepted_known_images": 19,
+      "false_accept_box_rate": 0.04523809523809524,
+      "false_accept_image_rate": 0.04523809523809524,
+      "unknown_rejection_image_rate": 0.9547619047619048,
+      "mean_seconds_per_image_baseline": 0.1621868261895586,
+      "mean_seconds_per_image_ood": 1.3708211661917933
+    },
+    "e2_veto_relaxed": {
+      "policy": "e2_veto_relaxed",
+      "images": 420,
+      "raw_candidates": 413,
+      "raw_known": 0,
+      "raw_review": 109,
+      "raw_unknown": 304,
+      "accepted_known_boxes": 0,
+      "accepted_known_images": 0,
+      "false_accept_box_rate": 0.0,
+      "false_accept_image_rate": 0.0,
+      "unknown_rejection_image_rate": 1.0,
+      "mean_seconds_per_image_baseline": 0.1621868261895586,
+      "mean_seconds_per_image_ood": 1.3708211661917933
+    },
+    "baseline_yolo": {
+      "policy": "baseline_yolo",
+      "images": 420,
+      "raw_candidates": null,
+      "raw_known": null,
+      "raw_review": null,
+      "raw_unknown": null,
+      "accepted_known_boxes": 413,
+      "accepted_known_images": 339,
+      "false_accept_box_rate": 0.9833333333333333,
+      "false_accept_image_rate": 0.8071428571428572,
+      "unknown_rejection_image_rate": 0.19285714285714284,
+      "mean_seconds_per_image_baseline": 0.1621868261895586,
+      "mean_seconds_per_image_ood": 1.3708211661917933
+    }
+  },
+  "weights": "Model_B/models\\multispecies_v0.3_demo\\best.pt",
+  "detector_settings": {
+    "conf": 0.25,
+    "iou": 0.7,
+    "imgsz": 640,
+    "max_det": 300
+  },
+  "production_changed": false,
+  "thresholds_changed": false
+}

@@ -555,7 +555,7 @@ def extract_dataset_cache(
 
 
 class LegacyScorer:
-    """Exact replica of legacy v0.4 ModelAKNNFilter scoring (for baseline reproduction)."""
+    """Adapter supporting both legacy v0.4 `knn_bank.npz` and v2.1 dual-gate `knn_bank.npz`."""
 
     def __init__(self, bank_path: Path, W_fc: np.ndarray, b_fc: np.ndarray, use_context: bool = True):
         with np.load(str(bank_path), allow_pickle=True) as d:
@@ -563,15 +563,35 @@ class LegacyScorer:
             self.U_bg = d["U_bg"].astype(np.float32)
             self.mu = d["mu"].astype(np.float32)
             self.Vp = d["Vp"].astype(np.float32)
-            self.w_fg = d["w_fg"].astype(np.float32)
-            self.t1 = float(d["t1"])
-            self.t2 = float(d["t2"])
             self.k = int(d["k"])
-            self.tau = float(d["tau_95"]) if "tau_95" in d else float(np.percentile(d["s_va"], 5.0))
+            if "w_fg" in d.files:
+                self.schema = "v04"
+                self.w_fg = d["w_fg"].astype(np.float32)
+                self.t1 = float(d["t1"])
+                self.t2 = float(d["t2"])
+                self.tau = float(d["tau_95"]) if "tau_95" in d.files else float(np.percentile(d["s_va"], 5.0))
+            else:
+                self.schema = "v21"
+                self.maha_V = d["maha_V"].astype(np.float64)
+                self.maha_eigvals = d["maha_eigvals"].astype(np.float64)
+                self.maha_alpha = float(d["maha_alpha"])
+                self.maha_beta = max(float(d["maha_beta"]), 1e-12)
+                self.ood_mean = d["ood_mean"].astype(np.float64)
+                self.ood_std = d["ood_std"].astype(np.float64)
+                self.ood_val_tau = float(d["ood_val_tau"])
+                self.ood_val_scale = float(d["ood_val_scale"])
+                self.feat_mean = d["feat_mean"].astype(np.float64)
+                self.feat_std = d["feat_std"].astype(np.float64)
+                self.weights = d["weights"].astype(np.float64)
+                self.bias = float(d["bias"])
+                self.bg_val_tau = float(d["bg_val_tau"])
+                self.bg_val_scale = float(d["bg_val_scale"])
+                self.tau = float(d["tau_95"]) if "tau_95" in d.files else 0.5
         self.W_fc = W_fc
         self.b_fc = b_fc
-        self.use_context = use_context
-        self.label = f"Legacy v0.4 KNN (tau={self.tau:.4f})" if use_context else f"Legacy v0.4 KNN no-ctx (tau={self.tau:.4f})"
+        self.use_context = use_context if self.schema == "v04" else False
+        tag = "v0.4 KNN" if self.schema == "v04" else "v2.1 Dual-Gate KNN"
+        self.label = f"Legacy {tag} (tau={self.tau:.4f})"
 
     def score_batch(self, raw_vecs: np.ndarray) -> np.ndarray:
         if len(raw_vecs) == 0:
@@ -586,6 +606,22 @@ class LegacyScorer:
         sim_bg = U @ self.U_bg.T
         k_bg = min(self.k, self.U_bg.shape[0])
         knn_bg = np.mean(np.partition(sim_bg, -k_bg, axis=1)[:, -k_bg:], axis=1)
+
+        if self.schema == "v21":
+            Uc64 = U.astype(np.float64) - self.mu.astype(np.float64)
+            Vp64 = self.Vp.astype(np.float64)
+            pca_res = np.linalg.norm(Uc64 - (Uc64 @ Vp64.T) @ Vp64, axis=1)
+            inv_eig = 1.0 / ((1.0 - self.maha_alpha) * self.maha_eigvals + self.maha_beta)
+            proj = Uc64 @ self.maha_V.T
+            orth_sq = np.maximum(0.0, np.sum(Uc64 ** 2, axis=1) - np.sum(proj ** 2, axis=1))
+            maha_dist = np.sqrt(np.maximum(0.0, np.sum((proj ** 2) * inv_eig, axis=1) + orth_sq / self.maha_beta))
+            phi = np.column_stack([knn_boar, -knn_bg, -pca_res, -maha_dist])
+            z_ood = np.mean((phi[:, [0, 2, 3]] - self.ood_mean) / self.ood_std, axis=1)
+            m_ood = (z_ood - self.ood_val_tau) / self.ood_val_scale
+            z_bg = ((phi - self.feat_mean) / self.feat_std) @ self.weights + self.bias
+            m_bg = (z_bg - self.bg_val_tau) / self.bg_val_scale
+            margin = np.clip(np.minimum(m_ood, m_bg), -60.0, 60.0)
+            return (1.0 / (1.0 + np.exp(-margin))).astype(np.float32)
 
         fg_proj = U @ self.w_fg
         Uc = U - self.mu

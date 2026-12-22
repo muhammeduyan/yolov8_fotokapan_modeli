@@ -1,0 +1,18 @@
+{
+  "bank": "models/ood/e5b_v1/reference_bank.npz",
+  "fingerprint": "805c35a6f0e07787d02fd71b8eaa3fe20b842066e806739eeb99dcb5e56dcef8",
+  "embedding_shape": [4786, 512],
+  "embedding_dtype": "float32",
+  "reference_split": "train",
+  "reference_images": 2240,
+  "crop_method": "annotated YOLO/normalized bounding boxes converted to clipped pixel rectangles; no expansion",
+  "class_counts": {
+    "wild_goat": 2062,
+    "equus_quagga": 967,
+    "loxodonta_africana": 917,
+    "wild_boar": 840
+  },
+  "source_independence": "The old metadata identifies the source split, but does not prove complete independence from all YOLO/OOD calibration inputs.",
+  "test_and_unknown_added": false,
+  "current_bank_changed": false
+}

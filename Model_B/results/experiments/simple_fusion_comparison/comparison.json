@@ -1,0 +1,394 @@
+{
+  "method": "A/B values from prior verified artifacts; C rerun now with SimpleFusionRuntime",
+  "clean_test": {
+    "images": 378,
+    "previous_artifact": "Model_B/results\\experiments\\ood_comparison_clean_v2"
+  },
+  "unknown": {
+    "images": 420,
+    "independence": "external diagnostic; not fully certified independent"
+  },
+  "modes": {
+    "baseline_yolo": {
+      "clean": {
+        "custom_map": {
+          "mAP50": 0.7379245944054669,
+          "mAP50-95": 0.5821773786390019
+        },
+        "custom_map_per_class": {
+          "wild_boar": {
+            "AP50": 0.8030507241362687,
+            "AP55": 0.8030507241362687,
+            "AP60": 0.7938312985850349,
+            "AP65": 0.7919359084834876,
+            "AP70": 0.7636295990136115,
+            "AP75": 0.7429301983749075,
+            "AP80": 0.7102507929719991,
+            "AP85": 0.625977006002558,
+            "AP90": 0.5009990454900618,
+            "AP95": 0.1331463078747922,
+            "mAP50-95": 0.666880160506899
+          },
+          "wild_goat": {
+            "AP50": 0.6173542735171371,
+            "AP55": 0.5973437062708645,
+            "AP60": 0.5715042601945929,
+            "AP65": 0.5269178865414621,
+            "AP70": 0.4586478755102847,
+            "AP75": 0.42068311914956685,
+            "AP80": 0.38267207959106286,
+            "AP85": 0.3407349914264899,
+            "AP90": 0.27479350269659814,
+            "AP95": 0.12371125484201428,
+            "mAP50-95": 0.4314362949740073
+          },
+          "equus_quagga": {
+            "AP50": 0.7513672674465732,
+            "AP55": 0.7417895939821034,
+            "AP60": 0.7268029957073981,
+            "AP65": 0.6883107419142057,
+            "AP70": 0.6688701486410732,
+            "AP75": 0.6346122796361175,
+            "AP80": 0.6142324938591079,
+            "AP85": 0.5245042715648873,
+            "AP90": 0.43513293417555965,
+            "AP95": 0.12776673988852083,
+            "mAP50-95": 0.5913389466815546
+          },
+          "loxodonta_africana": {
+            "AP50": 0.7799261125218886,
+            "AP55": 0.7799261125218886,
+            "AP60": 0.7738443891065881,
+            "AP65": 0.7587407669550041,
+            "AP70": 0.7350419799106227,
+            "AP75": 0.7059308859806039,
+            "AP80": 0.6595408870649417,
+            "AP85": 0.5889387247904463,
+            "AP90": 0.4432028166103797,
+            "AP95": 0.16544844847310292,
+            "mAP50-95": 0.6390541123935467
+          }
+        },
+        "IoU0.50": {
+          "TP": 469,
+          "FP": 102,
+          "FN": 173,
+          "precision": 0.8213660245183888,
+          "recall": 0.7305295950155763,
+          "F1": 0.7732893652102227
+        },
+        "IoU0.75": {
+          "TP": 394,
+          "FP": 177,
+          "FN": 248,
+          "precision": 0.6900175131348512,
+          "recall": 0.6137071651090342,
+          "F1": 0.649629018961253
+        }
+      },
+      "unknown": {
+        "policy": "baseline_yolo",
+        "images": 420,
+        "raw_candidates": null,
+        "raw_known": null,
+        "raw_review": null,
+        "raw_unknown": null,
+        "accepted_known_boxes": 413,
+        "accepted_known_images": 339,
+        "false_accept_box_rate": 0.9833333333333333,
+        "false_accept_image_rate": 0.8071428571428572,
+        "unknown_rejection_image_rate": 0.19285714285714284,
+        "mean_seconds_per_image_baseline": 0.1621868261895586,
+        "mean_seconds_per_image_ood": 1.3708211661917933
+      }
+    },
+    "current_ood": {
+      "clean": {
+        "custom_map": {
+          "mAP50": 0.6171169086047057,
+          "mAP50-95": 0.511580977519188
+        },
+        "custom_map_per_class": {
+          "wild_boar": {
+            "AP50": 0.7560430530987845,
+            "AP55": 0.7560430530987845,
+            "AP60": 0.7461915691965707,
+            "AP65": 0.73568923307874,
+            "AP70": 0.7162669088082482,
+            "AP75": 0.6955743258091135,
+            "AP80": 0.671900515876813,
+            "AP85": 0.5955663807673103,
+            "AP90": 0.4895684291811188,
+            "AP95": 0.14069774818380382,
+            "mAP50-95": 0.6303541217099287
+          },
+          "wild_goat": {
+            "AP50": 0.3442725514479989,
+            "AP55": 0.3442725514479989,
+            "AP60": 0.332622422456659,
+            "AP65": 0.31986450370214065,
+            "AP70": 0.30672289358548516,
+            "AP75": 0.27879092361584124,
+            "AP80": 0.2684559494367239,
+            "AP85": 0.24815377810462394,
+            "AP90": 0.20697292817645271,
+            "AP95": 0.09573635529649165,
+            "mAP50-95": 0.2745864857270416
+          },
+          "equus_quagga": {
+            "AP50": 0.6626808029640173,
+            "AP55": 0.6626808029640173,
+            "AP60": 0.650830153752531,
+            "AP65": 0.6340707770588044,
+            "AP70": 0.6340707770588044,
+            "AP75": 0.6149194851789161,
+            "AP80": 0.6110100261351462,
+            "AP85": 0.517279750237804,
+            "AP90": 0.4253010144236414,
+            "AP95": 0.12983190263117986,
+            "mAP50-95": 0.5542675492404862
+          },
+          "loxodonta_africana": {
+            "AP50": 0.7054712269080217,
+            "AP55": 0.7054712269080217,
+            "AP60": 0.7000617733108989,
+            "AP65": 0.6858678223218864,
+            "AP70": 0.6732394154132625,
+            "AP75": 0.6614543652491967,
+            "AP80": 0.6149151668220872,
+            "AP85": 0.5348594686944206,
+            "AP90": 0.41955955781019066,
+            "AP95": 0.17025751055496563,
+            "mAP50-95": 0.5871157533992952
+          }
+        },
+        "IoU0.50": {
+          "TP": 357,
+          "FP": 32,
+          "FN": 285,
+          "precision": 0.9177377892030848,
+          "recall": 0.5560747663551402,
+          "F1": 0.6925315227934046
+        },
+        "IoU0.75": {
+          "TP": 329,
+          "FP": 60,
+          "FN": 313,
+          "precision": 0.8457583547557841,
+          "recall": 0.5124610591900312,
+          "F1": 0.6382153249272551
+        }
+      },
+      "unknown": {
+        "policy": "current_frozen",
+        "images": 420,
+        "raw_candidates": 413,
+        "raw_known": 0,
+        "raw_review": 109,
+        "raw_unknown": 304,
+        "accepted_known_boxes": 0,
+        "accepted_known_images": 0,
+        "false_accept_box_rate": 0.0,
+        "false_accept_image_rate": 0.0,
+        "unknown_rejection_image_rate": 1.0,
+        "mean_seconds_per_image_baseline": 0.1621868261895586,
+        "mean_seconds_per_image_ood": 1.3708211661917933
+      }
+    },
+    "simple_fusion": {
+      "clean": {
+        "IoU0.50": {
+          "TP": 409,
+          "FP": 51,
+          "FN": 233,
+          "precision": 0.8891304347826087,
+          "recall": 0.6370716510903427,
+          "F1": 0.7422867513611615
+        },
+        "IoU0.75": {
+          "TP": 364,
+          "FP": 96,
+          "FN": 278,
+          "precision": 0.7913043478260869,
+          "recall": 0.5669781931464174,
+          "F1": 0.6606170598911071
+        },
+        "custom_map": {
+          "mAP50": 0.6735187326764296,
+          "mAP50-95": 0.5463858336595545
+        },
+        "per_class": {
+          "wild_boar": {
+            "IoU0.50": {
+              "TP": 102,
+              "FP": 5,
+              "FN": 28,
+              "precision": 0.9532710280373832,
+              "recall": 0.7846153846153846,
+              "F1": 0.8607594936708861
+            },
+            "IoU0.75": {
+              "TP": 97,
+              "FP": 10,
+              "FN": 33,
+              "precision": 0.9065420560747663,
+              "recall": 0.7461538461538462,
+              "F1": 0.8185654008438819
+            },
+            "AP50": 0.7764320293830355,
+            "mAP50-95": 0.6484978728993956
+          },
+          "wild_goat": {
+            "IoU0.50": {
+              "TP": 134,
+              "FP": 31,
+              "FN": 139,
+              "precision": 0.8121212121212121,
+              "recall": 0.4908424908424908,
+              "F1": 0.6118721461187214
+            },
+            "IoU0.75": {
+              "TP": 104,
+              "FP": 61,
+              "FN": 169,
+              "precision": 0.6303030303030303,
+              "recall": 0.38095238095238093,
+              "F1": 0.47488584474885837
+            },
+            "AP50": 0.4828700697938477,
+            "mAP50-95": 0.3597377343435607
+          },
+          "equus_quagga": {
+            "IoU0.50": {
+              "TP": 92,
+              "FP": 5,
+              "FN": 37,
+              "precision": 0.9484536082474226,
+              "recall": 0.7131782945736435,
+              "F1": 0.8141592920353982
+            },
+            "IoU0.75": {
+              "TP": 85,
+              "FP": 12,
+              "FN": 44,
+              "precision": 0.8762886597938144,
+              "recall": 0.6589147286821705,
+              "F1": 0.752212389380531
+            },
+            "AP50": 0.7094793009547765,
+            "mAP50-95": 0.5767099965178197
+          },
+          "loxodonta_africana": {
+            "IoU0.50": {
+              "TP": 81,
+              "FP": 10,
+              "FN": 29,
+              "precision": 0.8901098901098901,
+              "recall": 0.7363636363636363,
+              "F1": 0.8059701492537313
+            },
+            "IoU0.75": {
+              "TP": 78,
+              "FP": 13,
+              "FN": 32,
+              "precision": 0.8571428571428571,
+              "recall": 0.7090909090909091,
+              "F1": 0.7761194029850746
+            },
+            "AP50": 0.7252935305740587,
+            "mAP50-95": 0.6005977308774421
+          }
+        },
+        "decisions": {
+          "KNOWN": 460,
+          "REVIEW": 103,
+          "UNKNOWN": 7
+        },
+        "mean_seconds_per_image": 2.385797204758366,
+        "accepted_predictions": 460
+      },
+      "unknown": {
+        "images": 420,
+        "raw_candidates": 413,
+        "decisions": {
+          "UNKNOWN": 338,
+          "REVIEW": 73,
+          "KNOWN": 2
+        },
+        "accepted_known_boxes": 2,
+        "accepted_known_images": 2,
+        "mean_seconds_per_image": 1.0647872730951002,
+        "per_species": {
+          "american_black_bear": {
+            "source": "ENA24",
+            "images": 60,
+            "KNOWN": 0,
+            "REVIEW": 5,
+            "UNKNOWN": 49,
+            "accepted_known_boxes": 0,
+            "accepted_known_images": 0
+          },
+          "collared_peccary": {
+            "source": "WCS",
+            "images": 60,
+            "KNOWN": 1,
+            "REVIEW": 28,
+            "UNKNOWN": 36,
+            "accepted_known_boxes": 1,
+            "accepted_known_images": 1
+          },
+          "gray_fox": {
+            "source": "ENA24",
+            "images": 60,
+            "KNOWN": 1,
+            "REVIEW": 7,
+            "UNKNOWN": 48,
+            "accepted_known_boxes": 1,
+            "accepted_known_images": 1
+          },
+          "puma": {
+            "source": "WCS",
+            "images": 60,
+            "KNOWN": 0,
+            "REVIEW": 5,
+            "UNKNOWN": 51,
+            "accepted_known_boxes": 0,
+            "accepted_known_images": 0
+          },
+          "red_fox": {
+            "source": "ENA24",
+            "images": 60,
+            "KNOWN": 0,
+            "REVIEW": 9,
+            "UNKNOWN": 51,
+            "accepted_known_boxes": 0,
+            "accepted_known_images": 0
+          },
+          "white_lipped_peccary": {
+            "source": "WCS",
+            "images": 60,
+            "KNOWN": 0,
+            "REVIEW": 17,
+            "UNKNOWN": 33,
+            "accepted_known_boxes": 0,
+            "accepted_known_images": 0
+          },
+          "white_tailed_deer": {
+            "source": "ENA24",
+            "images": 60,
+            "KNOWN": 0,
+            "REVIEW": 2,
+            "UNKNOWN": 70,
+            "accepted_known_boxes": 0,
+            "accepted_known_images": 0
+          }
+        }
+      }
+    }
+  },
+  "policy": {
+    "changed_production_runtime": false,
+    "threshold_optimization": false,
+    "simple_policy": "fixed KNN distance/margin metadata plus SpeciesNet outside-catalog score; low SpeciesNet confidence does not veto strong KNN"
+  }
+}
