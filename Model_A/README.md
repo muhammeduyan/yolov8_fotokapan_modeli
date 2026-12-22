@@ -144,3 +144,56 @@ Model_A/
 ├── README.md                          # Proje dokümantasyonu
 └── requirements.txt                   # Python bağımlılıkları
 ```
+
+
+---
+
+## Sıfır Sızıntılı Güncelleme ve 6 Yöntemli YOLO-İçi OOD Karşılaştırması
+
+Bu güncellemede önceki `v0.4` KNN filtresinin üç temel zayıflığı giderilmiş ve ayrıca **ResNet-50 / KNN kullanmayan, %100 YOLO-içi** dört OOD yöntemi uygulanıp test edilmiştir:
+
+- **Veri ve Alt-Uzay Temizliği:** Eğitim setindeki kirli kutular (`1.811 → 1.713` temiz kutu; doğrulanan karaca etiket hatası `WB_c47296e670a6.jpg#0`, tarih bantları, aşırı küçük/karanlık/parlak/düşük kontrast ve arka plan bulaşmış yamalar) ayıklanmıştır.
+- **Sabit Kuralların ve Sızıntının Kaldırılması:** Sabit ImageNet yırtıcı/fil ceza ID listeleri, elle ayarlanmış sihirli katsayılar, sürü/kenar hileleri ve test/OOD sızıntısı tamamen kaldırılmıştır. Tüm bankalar yalnızca `v0.3_wild_boar_closeup/{images,labels}/{train,val}` verilerinden üretilmiştir (`n_test_imgs = 0`).
+- **Uygulanan %100 YOLO-İçi OOD Yöntemleri (`Detect.cv3[s][-1]` 80-B başlık):** `Energy Score` (`energy_yolo`, Liu et al., NeurIPS 2020), `ViM` (`vim_yolo`, Wang et al., CVPR 2022), `ReAct + DICE` (`react_dice_yolo`, Sun et al., NeurIPS 2021 / Sun & Li, ECCV 2022) ve ölçek bazlı `Mahalanobis` (`mahalanobis_yolo`).
+- **Ek İlkeli ResNet-50 Raporları:** 3-Hipotezli Conformal IUT-3 (`clean_bank.npz`), ViM ablasyonları (`vim_bank.npz`) ve tek Gausslu ResNet-50 Mahalanobis (`mahalanobis_bank.npz`) sonuçları sırasıyla [TEST_COMPARISON.md](results/TEST_COMPARISON.md), [VIM_COMPARISON.md](results/VIM_COMPARISON.md) ve [MAHALANOBIS_COMPARISON.md](results/MAHALANOBIS_COMPARISON.md) dosyalarında yer almaktadır.
+
+### Karma-378 Karşılaştırma Tablosu (378 Görsel, 130 GT `wild_boar` Kutusu)
+
+Ayrıntılı rapor için: [results/ALL_METHODS_COMPARISON.md](results/ALL_METHODS_COMPARISON.md)
+
+| Metrik | Ham YOLO | Ham YOLO + KNN + ResNet-50 | Ham YOLO + Energy Score | Ham YOLO + ViM | Ham YOLO + ReAct/DICE | Ham YOLO + Mahalanobis |
+|---|---:|---:|---:|---:|---:|---:|
+| TP / FP / FN | `108 / 189 / 22` | `106 / 32 / 24` | `105 / 114 / 25` | `108 / 100 / 22` | `106 / 134 / 24` | `107 / 100 / 23` |
+| Precision (%) | `%36.36` | **`%76.81`** | `%47.95` | `%51.92` | `%44.17` | `%51.69` |
+| Recall (%) | `%83.08` | `%81.54` | `%80.77` | **`%83.08`** | `%81.54` | `%82.31` |
+| F1 (%) | `%50.59` | **`%79.10`** | `%60.17` | `%63.91` | `%57.30` | `%63.50` |
+| mAP50 (%) | `%64.51` | **`%82.07`** | `%61.47`* | `%63.64`* | `%61.85`* | `%63.14`* |
+| mAP50–95 (%) | `%53.50` | **`%66.42`** | `%52.06`* | `%53.15`* | `%52.28`* | `%52.90`* |
+
+*\*Not: 4 YOLO-içi yöntemde kutu kancaları `conf >= 0.25` çalışma noktasında toplandığından `mAP50` ve `mAP50–95` değerleri `conf >= 0.25` çalışma noktasını yansıtır.*
+
+### Kısa Değerlendirme
+
+- **%100 YOLO-İçi Yöntemler:** `energy_yolo`, `vim_yolo`, `react_dice_yolo` ve `mahalanobis_yolo` yalnızca `70–82 KiB` yer kaplar, `0.009–0.024 ms/kırpıntı` hızla çalışır ve ID test setindeki yanlış alarmları çok güçlü bastırır (`46 → 14–21` FP, Precision `%94.68–%96.34`). Aralarında genel OOD ayrımında en iyisi **`vim_yolo`** (`AUROC 0.8993` ID / `0.8956` Karma, `%100` Karma Recall, Challenge `23/100`), ID-300 F1'de en iyisi **`mahalanobis_yolo`** (`%89.45`) olmuştur.
+- **Mimari Sınır:** Tek sınıflı YOLOv8n omurgası yabancı hayvan türlerini (`wild_goat` `64–80` FP) hiç görmediğinden, açık küme hayvan OOD'sini güçlü biçimde ayırt etmek için dondurulmuş ResNet-50 tabanlı ilkeli yöntemler (`clean`, `iut_vim`, `mahalanobis`) belirgin biçimde daha güçlüdür.
+
+### Hızlı CLI Kullanımı
+
+```bash
+# Varsayılan: 3-Hipotezli Conformal IUT-3 + Bonferroni FWER (sıfır sızıntı, sıfır sabit tür listesi)
+.venv/bin/python src/predict.py --ood-mode clean --source samples/02_same_goat.jpg
+
+# Tek sınıflı ResNet-50 Mahalanobis (en iyi AUROC 0.9887 & FPR@95 %4.00, KNN yok)
+.venv/bin/python src/predict.py --ood-mode mahalanobis --source samples/02_same_goat.jpg
+
+# %100 YOLO-içi en iyi OOD yöntemi (ViM, 70 KB, ResNet-50 yok, KNN yok)
+.venv/bin/python src/predict.py --ood-mode vim_yolo --source samples/03_zebra.jpg
+
+# %100 YOLO-içi Energy / ReAct+DICE / Mahalanobis
+.venv/bin/python src/predict.py --ood-mode energy_yolo --source samples/01_wild_boar.jpg
+.venv/bin/python src/predict.py --ood-mode react_dice_yolo --source samples/01_wild_boar.jpg
+.venv/bin/python src/predict.py --ood-mode mahalanobis_yolo --source samples/01_wild_boar.jpg
+
+# Tüm yöntemleri aynı koşullar altında karşılaştırmalı yeniden ölç
+.venv/bin/python scripts/evaluate_comparison.py --methods raw,legacy,energy_yolo,vim_yolo,react_dice_yolo,mahalanobis_yolo
+```

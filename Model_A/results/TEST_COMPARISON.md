@@ -1,100 +1,135 @@
-# Model A Test Karşılaştırma Raporu (Ham YOLOv8n vs. KNN/OOD Filtreli)
+# Model A Test Karşılaştırma Raporu (Ham YOLOv8n vs. Eski v0.4 KNN vs. Yeni İlkeli IUT-3)
 
-Bu rapor, **Ham Model A (KNN/OOD olmadan YOLOv8n)** ile **KNN/OOD Filtreli Model A (YOLOv8n + ResNet-50 Çift Bankalı KNN & Alt-Uzay Filtresi)** modellerinin hem **300 görsellik ID test seti** (`v0.3_wild_boar_closeup/images/test`) hem de **378 görsellik karma test seti** (`/Users/muhammed/Desktop/test`) üzerindeki karşılaştırmalı sonuçlarını içerir.
+Bu rapor, **Ham Model A (OOD filtresiz YOLOv8n)**, **Eski v0.4 KNN Filtreli Model A (`knn_bank.npz`, sabit tür ceza listesi + elle ayarlı katsayılar)** ve **Yeni İlkeli Model A (`clean_bank.npz`, `clean_conformal_iut_v3` — 3-Hipotezli Conformal Kesişim-Birleşim Testi + Bonferroni FWER `α/3`)** sürümlerinin **300 görsellik ID test seti**, **378 görsellik karma test seti** ve **100 görsellik negatif challenge** üzerindeki birebir aynı koşullar altında (aynı `Model_A/model/best.pt` ve aynı ResNet-50 kırpıntılarıyla) ölçülmüş karşılaştırmalı sonuçlarını içerir.
+
+> *Doğrulama notu: `Model_A/scripts/evaluate_comparison.py` ile mevcut `Model_A/model/best.pt` üzerinden canlı hesaplanan tüm metrikler bağımsız QA denetimiyle (`@verifier`) birebir doğrulanmıştır. (Eski `knn_bank.npz` içindeki önbellek `chal_fnames` listesinin önceki bir YOLO kontrol noktasından kalması nedeniyle 100 negatif challenge ve toplam kutu sayıları güncel `best.pt` üzerinde yeniden üretilmiştir; `TP` sayıları ve kategori bazlı tespitli görsel sayıları önceki raporla birebir örtüşmektedir.)*
 
 ---
 
-## 1. Test Kurulumu
+## 1. Test Kurulumu ve Yeni Banka Denetimi
 
 | Parametre | Değer |
 |---|---|
-| **Test Veri Seti** | `v0.3_wild_boar_closeup/images/test` (`300` görsel, **`443`** `wild_boar` kutusu) |
+| **ID Test Veri Seti** | `v0.3_wild_boar_closeup/images/test` (`300` görsel, **`443`** GT `wild_boar` kutusu) |
+| **Karma Test Veri Seti** | `/Users/muhammed/Desktop/test` (`378` görsel, **`130`** GT `wild_boar` kutusu) |
+| **Negatif Challenge Seti** | `Model_A/model/benchmark_manifest.csv` (`100` görsel → `/Users/muhammed/Desktop/test` canlı eşleşme) |
 | **Dedektör Modeli** | `Model_A/model/best.pt` (YOLOv8n) |
-| **KNN / OOD Referans Bankası** | `Model_A/model/knn_bank.npz` (`1.811` domuz kutusu, `1.738` arka plan yaması) |
-| **Kalibrasyon Eşiği (`tau`)** | `0.7000` (otomatik TPR-95 eşiği, `percentile = 5.0`) |
+| **Eski Banka (Karşılaştırma)** | `Model_A/model/knn_bank.npz` (`1.811` ham domuz kutusu, `1.738` BG yaması, `140-B PCA`, `tau = 0.7000`) |
+| **Yeni Temiz Banka (Varsayılan)** | `Model_A/model/clean_bank.npz` (`clean_conformal_iut_v3`, **`1.713` temiz domuz kutusu**, `1.810` train BG yaması, `472` ayrık val BG yaması, `k = 10`, `T = 1.00`, `n_test_imgs = 0`) |
+| **Yeni Varsayılan Eşik (`tau`)** | **`0.0167`** (teorik **Bonferroni FWER**: `α / 3 = 0.05 / 3`; val/test/OOD üzerinde ayarlama yok). Referans `val p05` eşiği: `0.0092` |
 | **Çalışma Noktası / Standart mAP** | Kutu metrikleri `conf >= 0.25`; standart `mAP@0.5` ve `mAP@0.5:0.95` ise `conf = 0.001` |
 | **Donanım / Cihaz** | Apple Silicon **`mps`** |
 
+### Temizlik, Alt-Uzay ve Sıfır Sızıntı Özeti (`clean_bank.npz`)
+
+- **Sıfır Sızıntı:** `Model_A/scripts/build_clean_bank.py` yalnızca `v0.3_wild_boar_closeup/{images,labels}/{train,val}` verilerini okur; `images/test`, `labels/test`, `/Users/muhammed/Desktop/test` veya `benchmark_manifest.csv` hiç okunmaz (`s_te`, `s_ch`, `chal_*` alanları bankada bulunmaz).
+- **Veri Temizliği (`1.811 → 1.713` temiz kutu, `98` elendi — bazı filtreler örtüşür):**
+  - `1` doğrulanmış etiket hatası (`WB_c47296e670a6.jpg#0`, karaca)
+  - `3` tarih/saat bandı kırpıntısı, `23` aşırı küçük kutu, `2` aşırı parlak, `12` aşırı karanlık, `46` düşük kontrast/düz yama, `21` LOIO arka plan bulaşmış kutu
+- **Sabit Tür Cezası & Sihirli Katsayı Yok:** Eski v0.4'teki sabit ImageNet yırtıcı/fil ID listesi (`[101, 269..275, 294..297, 385, 386]`), elle ayarlı katsayılar (`-0.35`, `-1.90`, `+0.22`, `-0.08`, `+0.80`), sürü ve kenar-kırpıntı kuralları tamamen kaldırılmıştır.
+- **Alt-Uzay Aşırı Uyum (Overfitting) Düzeltmesi:**
+  - Eski `PCA-U (d=140)`: `tr = 0.267`, `va = 0.363` (`+%35.7` boşluk), `bg = 0.359`, `AUROC = 0.5349`
+  - Yeni `PCA-R (d=8)`: `tr = 6.997`, `va = 7.863` (`+%12.4` boşluk), `bg = 12.945`, `AUROC = 0.8684`
+  - Ledoit-Wolf shrinkage hassasiyet matrisleri (`lam_boar = 0.00901`, `lam_bg = 0.00646`) kesin pozitif tanımlıdır (negatif özdeğer yok).
+- **Eğitim/Doğrulama/BG Diagnostikleri (`@tau = 0.0167`):** `train_cv` TPR **`%95.50`** | `val` TPR **`%93.65`** (IR `%94.16` / Renkli `%92.77`) | `tr_bg` reddi **`%100.00`** | görülmemiş `val_bg` AUROC **`0.9973`**, reddi **`%98.73`** | `syn_open_997` reddi **`%100.00`** | `syn_hard_997` reddi **`%99.80`**.
+
 ---
 
-## 2. Ana Karşılaştırma Tablosu (Test Seti — 300 Görsel, 443 GT Kutusu)
+## 2. Ana Karşılaştırma Tablosu (ID Test Seti — 300 Görsel, 443 GT Kutusu)
 
-| Metrik | Ham Model A (KNN/OOD Yok) | KNN/OOD Filtreli Model A (`tau=0.7000`) | Fark (Δ) |
-|---|---:|---:|---:|
-| **Toplam Tahmin Kutusu (`conf >= 0.25`)** | `442` | `419` | **`-23`** (`-%5.20`) |
-| **True Positives (TP, `IoU >= 0.50`)** | `384` | `376` | `-8` |
-| **False Positives (FP, `IoU >= 0.50`)** | `58` | `43` | **`-15`** (`-%25.86`) |
-| **False Negatives (FN, `IoU >= 0.50`)** | `59` | `67` | `+8` |
-| **Precision (`IoU >= 0.50`)** | `0.868778` (`%86.88`) | `0.897375` (`%89.74`) | **`+0.028597`** (`+2.86` puan) |
-| **Recall (`IoU >= 0.50`)** | `0.866817` (`%86.68`) | `0.848758` (`%84.88`) | `-0.018059` (`-1.81` puan) |
-| **F1-Score (`IoU >= 0.50`)** | `0.867797` (`%86.78`) | `0.872390` (`%87.24`) | **`+0.004593`** (`+0.46` puan) |
-| **Precision (`IoU >= 0.75`)** | `0.807692` (`%80.77`) | `0.840095` (`%84.01`) | **`+0.032403`** (`+3.24` puan) |
-| **Recall (`IoU >= 0.75`)** | `0.805869` (`%80.59`) | `0.794582` (`%79.46`) | `-0.011287` (`-1.13` puan) |
-| **F1-Score (`IoU >= 0.75`)** | `0.806780` (`%80.68`) | `0.816705` (`%81.67`) | **`+0.009925`** (`+0.99` puan) |
-| **mAP@0.5 (`conf >= 0.25` çalışma noktası)** | `0.860887` | `0.843718` | `-0.017169` |
-| **mAP@0.5 (`conf = 0.001` standart YOLO)** | `0.921035` | `0.895723` | `-0.025312` |
-| **mAP@0.5:0.95 (`conf = 0.001` standart YOLO)** | `0.749471` | `0.734067` | `-0.015404` |
-
-> *Not: Tek sınıflı (`wild_boar`) modelde `mAP@0.5` ile `AP@50` aynı metriktir. Ham Model A için Ultralytics `yolo val (split=test)` çapraz doğrulaması `mAP@0.5 = 0.923150`, `mAP@0.5:0.95 = 0.745972` olarak doğrulanmıştır.*
+| Metrik | Ham Model A | Eski v0.4 KNN (`tau=0.7000`) | **Yeni İlkeli IUT-3 Bonf (`tau=0.0167`)** | Ref: IUT-3 Val-p05 (`tau=0.0092`) |
+|---|---:|---:|---:|---:|
+| **Toplam Tahmin Kutusu (`conf >= 0.25`)** | `430` | `408` | **`398`** | `409` |
+| **True Positives (TP, `IoU >= 0.50`)** | `384` | `376` | **`368`** | `375` |
+| **False Positives (FP, `IoU >= 0.50`)** | `46` | `32` | **`30`** | `34` |
+| **False Negatives (FN, `IoU >= 0.50`)** | `59` | `67` | **`75`** | `68` |
+| **Precision (`IoU >= 0.50`)** | `0.893023` (`%89.30`) | `0.921569` (`%92.16`) | **`0.924623` (`%92.46`)** | `0.916870` (`%91.69`) |
+| **Recall (`IoU >= 0.50`)** | `0.866817` (`%86.68`) | `0.848758` (`%84.88`) | **`0.830700` (`%83.07`)** | `0.846501` (`%84.65`) |
+| **F1-Score (`IoU >= 0.50`)** | `0.879725` (`%87.97`) | `0.883666` (`%88.37`) | **`0.875149` (`%87.51`)** | `0.880282` (`%88.03`) |
+| **Precision (`IoU >= 0.75`)** | `0.830233` (`%83.02`) | `0.862745` (`%86.27`) | **`0.866834` (`%86.68`)** | `0.855746` (`%85.57`) |
+| **Recall (`IoU >= 0.75`)** | `0.805869` (`%80.59`) | `0.794582` (`%79.46`) | **`0.778781` (`%77.88`)** | `0.790068` (`%79.01`) |
+| **F1-Score (`IoU >= 0.75`)** | `0.817869` (`%81.79`) | `0.827262` (`%82.73`) | **`0.820452` (`%82.05`)** | `0.821596` (`%82.16`) |
+| **mAP@0.5 (`conf >= 0.25`)** | `0.862086` | `0.844808` | **`0.827725`** | `0.843186` |
+| **mAP@0.5 (`conf = 0.001` standart YOLO)** | `0.919872` | `0.893285` | **`0.872036`** | `0.893191` |
+| **mAP@0.5:0.95 (`conf = 0.001` standart YOLO)** | `0.745601` | `0.728837` | **`0.713596`** | `0.726552` |
 
 ---
 
 ## 3. Ana Karşılaştırma Tablosu (Karma Test Seti — 378 Görsel, 130 GT `wild_boar` Kutusu)
 
-> Test seti: `/Users/muhammed/Desktop/test` (`80` `wild_boar` + `80` `wild_goat` + `79` `equus_quagga` + `79` `loxodonta_africana` + `60` `empty`; toplam `130` adet GT `wild_boar` kutusu, yalnızca `wild_boar` sınıfında GT bulunur). Çalışma noktası `conf >= 0.25`, standart mAP `conf = 0.001`, kalibrasyon eşiği `tau = 0.7000`, cihaz `mps`.
+> Test seti: `/Users/muhammed/Desktop/test` (`80` `wild_boar` + `80` `wild_goat` + `79` `equus_quagga` + `79` `loxodonta_africana` + `60` `empty`; toplam `130` GT `wild_boar` kutusu).
 
-| Metrik | Ham Model A (KNN/OOD Yok) | KNN/OOD Filtreli Model A (`tau=0.7000`) | Fark (Δ) |
-|---|---:|---:|---:|
-| **Toplam Tahmin Kutusu (`conf >= 0.25`)** | `313` | `139` | **`-174`** (`-%55.59`) |
-| **True Positives (TP, `IoU >= 0.50`)** | `108` | `106` | `-2` |
-| **False Positives (FP, `IoU >= 0.50`)** | `205` | `33` | **`-172`** (`-%83.90`) |
-| **False Negatives (FN, `IoU >= 0.50`)** | `22` | `24` | `+2` |
-| **Precision (`IoU >= 0.50`)** | `0.345048` (`%34.50`) | `0.762590` (`%76.26`) | **`+0.417542`** (`+41.75` puan) |
-| **Recall (`IoU >= 0.50`)** | `0.830769` (`%83.08`) | `0.815385` (`%81.54`) | `-0.015384` (`-1.54` puan) |
-| **F1-Score (`IoU >= 0.50`)** | `0.487585` (`%48.76`) | `0.788104` (`%78.81`) | **`+0.300519`** (`+30.05` puan) |
-| **Precision (`IoU >= 0.75`)** | `0.309904` (`%30.99`) | `0.690647` (`%69.06`) | **`+0.380743`** (`+38.07` puan) |
-| **Recall (`IoU >= 0.75`)** | `0.746154` (`%74.62`) | `0.738462` (`%73.85`) | `-0.007692` (`-0.77` puan) |
-| **F1-Score (`IoU >= 0.75`)** | `0.437923` (`%43.79`) | `0.713755` (`%71.38`) | **`+0.275832`** (`+27.58` puan) |
-| **mAP@0.5 (`conf >= 0.25` çalışma noktası)** | `0.622852` | `0.790152` | **`+0.167300`** |
-| **mAP@0.5 (`conf = 0.001` standart YOLO)** | `0.641030` | `0.829782` | **`+0.188752`** |
-| **mAP@0.5:0.95 (`conf = 0.001` standart YOLO)** | `0.534643` | `0.678458` | **`+0.143815`** |
+| Metrik | Ham Model A | Eski v0.4 KNN (`tau=0.7000`) | **Yeni İlkeli IUT-3 Bonf (`tau=0.0167`)** | Ref: IUT-3 Val-p05 (`tau=0.0092`) |
+|---|---:|---:|---:|---:|
+| **Toplam Tahmin Kutusu (`conf >= 0.25`)** | `297` | `138` | **`134`** | `158` |
+| **True Positives (TP, `IoU >= 0.50`)** | `108` | `106` | **`103`** | `107` |
+| **False Positives (FP, `IoU >= 0.50`)** | `189` | `32` (`-%83.07`) | **`31` (`-%83.60`)** | `51` (`-%73.02`) |
+| **False Negatives (FN, `IoU >= 0.50`)** | `22` | `24` | **`27`** | `23` |
+| **Precision (`IoU >= 0.50`)** | `0.363636` (`%36.36`) | `0.768116` (`%76.81`) | **`0.768657` (`%76.87`)** | `0.677215` (`%67.72`) |
+| **Recall (`IoU >= 0.50`)** | `0.830769` (`%83.08`) | `0.815385` (`%81.54`) | **`0.792308` (`%79.23`)** | `0.823077` (`%82.31`) |
+| **F1-Score (`IoU >= 0.50`)** | `0.505855` (`%50.59`) | `0.791045` (`%79.10`) | **`0.780303` (`%78.03`)** | `0.743056` (`%74.31`) |
+| **Precision (`IoU >= 0.75`)** | `0.326599` (`%32.66`) | `0.695652` (`%69.57`) | **`0.694030` (`%69.40`)** | `0.613924` (`%61.39`) |
+| **Recall (`IoU >= 0.75`)** | `0.746154` (`%74.62`) | `0.738462` (`%73.85`) | **`0.715385` (`%71.54`)** | `0.746154` (`%74.62`) |
+| **F1-Score (`IoU >= 0.75`)** | `0.454333` (`%45.43`) | `0.716418` (`%71.64`) | **`0.704545` (`%70.45`)** | `0.673611` (`%67.36`) |
+| **mAP@0.5 (`conf >= 0.25`)** | `0.624558` | `0.777764` | **`0.740022`** | `0.755041` |
+| **mAP@0.5 (`conf = 0.001` standart YOLO)** | `0.645101` | `0.820697` | **`0.780140`** | `0.793778` |
+| **mAP@0.5:0.95 (`conf = 0.001` standart YOLO)** | `0.535021` | `0.664185` | **`0.631043`** | `0.641671` |
 
 ### Kategori Bazlı Dağılım (378 Görsel, `conf >= 0.25`)
 
-| Kategori | Görsel Sayısı | Ham Model A (Tespitli Görsel / FP) | KNN/OOD Filtreli (Tespitli Görsel / FP) | FP Azalması |
-|---|---:|---:|---:|---:|
-| `wild_boar` | `80` | `80` (`%100.00`) / `18` (`108` TP) | `79` (`%98.75`) / `11` (`106` TP) | `-7` (`-%38.89`) |
-| `wild_goat` | `80` | `66` (`%82.50`) / `111` | `12` (`%15.00`) / `14` | **`-97`** (`-%87.39`) |
-| `equus_quagga` | `79` | `21` (`%26.58`) / `31` | `4` (`%5.06`) / `4` | **`-27`** (`-%87.10`) |
-| `loxodonta_africana` | `79` | `28` (`%35.44`) / `33` | `2` (`%2.53`) / `2` | **`-31`** (`-%93.94`) |
-| `empty` | `60` | `8` (`%13.33`) / `12` | `2` (`%3.33`) / `2` | **`-10`** (`-%83.33`) |
-| **Toplam** | **`378`** | `203` / `205` (`108` TP) | `99` / `33` (`106` TP) | **`-172`** (`-%83.90`) |
+| Kategori | Görsel | Ham Model A (Görsel / FP) | Eski v0.4 KNN (Görsel / FP) | **Yeni İlkeli IUT-3 Bonf (Görsel / FP)** | Ref: Val-p05 (Görsel / FP) |
+|---|---:|---:|---:|---:|---:|
+| `wild_boar` | `80` | `80` / `14` (`108` TP) | `79` / `7` (`106` TP) | **`78` / `9` (`103` TP)** | `80` / `10` (`107` TP) |
+| `wild_goat` | `80` | `66` / `107` | `12` / `17` | **`9` / `10` (`-%41.2` vs eski)** | `15` / `19` |
+| `equus_quagga` | `79` | `21` / `25` | `3` / `3` | **`4` / `4`** | `8` / `9` |
+| `loxodonta_africana` | `79` | `28` / `33` | `2` / `2` *(sabit fil ID'leri)* | **`4` / `4`** | `8` / `8` |
+| `empty` | `60` | `8` / `10` | `3` / `3` | **`4` / `4`** | `5` / `5` |
+| **Toplam** | **`378`** | `203` / `189` (`108` TP) | `99` / `32` (`106` TP) | **`99` / `31` (`103` TP)** | `116` / `51` (`107` TP) |
 
 ---
 
-## 4. Kısa Değerlendirme
+## 4. 100 Negatif Challenge Testi ve Kırpıntı Başına Gecikme
 
-- **ID Test Seti (300 Görsel, `443` GT):** KNN/OOD filtresi yanlış pozitifleri `58` → `43` (`-%25.86`) düşürerek Precision'ı `+2.86` puan (`%86.88` → `%89.74`), `F1-Score`'u `IoU >= 0.50` seviyesinde `+0.46` puan (`%86.78` → `%87.24`) ve `IoU >= 0.75` seviyesinde `+0.99` puan (`%80.68` → `%81.67`) artırmıştır. Buna karşılık `8` gerçek domuz kutusunun elenmesi nedeniyle Recall `-1.81` puan (`%86.68` → `%84.88`), standart `mAP@0.5 (conf = 0.001)` ise `0.921035` → `0.895723` (`-0.025312`) olmuştur.
-- **Karma Test Seti (378 Görsel, `130` GT + `298` OOD/Boş Görsel):** Yabancı türler (`wild_goat`, `equus_quagga`, `loxodonta_africana`) ve boş kareler eklendiğinde Ham Model A'nın ürettiği `205` yanlış pozitif, KNN/OOD filtresiyle `33`'e (`-%83.90`) inmiştir; özellikle `wild_goat` (`111` → `14`, `-%87.39`) ve `loxodonta_africana` (`33` → `2`, `-%93.94`) üzerinde güçlü OOD bastırması sağlanmıştır. Yalnızca `2` TP kaybedilirken (`108` → `106`, Recall `-1.54` puan), Precision `+41.75` puan (`%34.50` → `%76.26`), `F1-Score (IoU >= 0.50)` `+30.05` puan (`%48.76` → `%78.81`) ve standart `mAP@0.5 (conf = 0.001)` `+0.188752` (`0.641030` → `0.829782`) yükselmiştir.
+> *Tüm yöntemler `Model_A/model/benchmark_manifest.csv` dosyasındaki 100 görselin güncel `Model_A/model/best.pt` çıktıları üzerinde canlı çalıştırılarak ölçülmüştür (FP görsel / toplam görsel).*
+
+| Tür | Görsel | Ham Model A (FP) | Eski v0.4 KNN (`0.7000`) | **Yeni İlkeli IUT-3 Bonf (`0.0167`)** | Ref: Val-p05 (`0.0092`) |
+|---|---:|---:|---:|---:|---:|
+| `empty` | `40` | `8/40` (`%20.0`) | `3/40` (`%7.5`) | **`4/40` (`%10.0`)** | `5/40` (`%12.5`) |
+| `equus_quagga` | `20` | `4/20` (`%20.0`) | `1/20` (`%5.0`) | **`2/20` (`%10.0`)** | `2/20` (`%10.0`) |
+| `loxodonta_africana` | `20` | `7/20` (`%35.0`) | `0/20` (`%0.0`) *(sabit ID)* | **`3/20` (`%15.0`)** | `5/20` (`%25.0`) |
+| `wild_goat` | `20` | `16/20` (`%80.0`) | `4/20` (`%20.0`) | **`2/20` (`%10.0`, `-%50` vs eski)** | `4/20` (`%20.0`) |
+| **Toplam** | **`100`** | `35/100` (`%35.0`) | `8/100` (`%8.0`, `-%77.1`) | **`11/100` (`%11.0`, `-%68.6`)** | `16/100` (`%16.0`, `-%54.3`) |
+
+| Gecikme (tekil kırpıntı OOD puanlama) | Eski v0.4 KNN | **Yeni İlkeli IUT-3 Bonf** |
+|---|---:|---:|
+| Ortalama (`mean`) | `0.717 ms` | **`1.505 ms`** |
+| Ortanca (`median`) | `0.696 ms` | **`1.439 ms`** |
+| `p95` | `0.828 ms` | **`1.813 ms`** |
 
 ---
 
-## 5. Metrikler Neyi Ölçer?
+## 5. Kısa Değerlendirme (Kazanımlar vs. Ödünleşimler)
+
+- **Eski v0.4'e Göre Kazanımlar:**
+  - Sabit yırtıcı/fil ID listeleri, elle ayarlı sihirli katsayılar, basamak bonusları, sürü/kenar hileleri ve test/OOD sızıntısı tamamen ortadan kaldırılmıştır; eşik doğrudan teorik Bonferroni FWER (`α / 3 = 0.0167`) ile belirlenir.
+  - **ID Test Seti (300 görsel):** FP `32 → 30` düşmüş, Precision `0.50`'de `%92.16 → %92.46` ve `0.75`'te `%86.27 → %86.68` yükselmiştir.
+  - **Karma Test Seti (378 görsel):** Toplam FP `32 → 31` (`-%83.60` vs ham `189`), Precision `%76.81 → %76.87`, en zor yabancı tür olan **`wild_goat`** üzerinde FP `17 → 10` (`-%41.2` vs eski; Challenge'da `4/20 → 2/20`, `-%50`) gerilemiştir.
+- **Şeffaf Ödünleşimler (Sabit Fil/Yırtıcı ID'lerinin Kaldırılmasının Bedeli):**
+  - ID-300 Recall `-1.81` puan (`%84.88 → %83.07`), F1 `-0.86` puan (`%88.37 → %87.51`), `mAP@0.5` `-0.0213` (`0.8933 → 0.8720`).
+  - Karma-378 Recall `-2.31` puan (`%81.54 → %79.23`), F1 `-1.07` puan (`%79.10 → %78.03`), `mAP@0.5` `-0.0406` (`0.8207 → 0.7801`).
+  - Challenge-100: `11/100` vs eski `8/100` (fark esas olarak eski modeldeki sabit fil ID'lerine karşılık `3` fil görselinden kaynaklanmaktadır).
+  - Gecikme: `1.44 ms/kırpıntı` ortanca (`~695 kırpıntı/sn`, gerçek zamanlı kullanım için fazlasıyla hızlıdır).
+
+---
+
+## 6. Metrikler Neyi Ölçer?
 
 | Metrik / Terim | Neyi Ölçer? |
 |---|---|
 | **GT (Ground-Truth) Kutusu** | Görsellerde insan tarafından doğrulanmış gerçek yaban domuzu (`wild_boar`) etiket kutularıdır. |
-| **IoU (*Intersection over Union*)** | Modelin çizdiği kutu ile gerçek (GT) kutunun örtüşme oranıdır (`0` = hiç örtüşmüyor, `1` = birebir örtüşüyor). `IoU >= 0.50` standart eşleşme eşiği, `IoU >= 0.75` ise daha sıkı konum doğruluğu testidir. |
-| **Güven Eşiği (`conf`)** | YOLO'nun bir kutuyu tahmin olarak kabul etmesi için gereken minimum güven skorudur (`conf >= 0.25` gerçek kullanım çalışma noktası; `conf = 0.001` tüm aday kutuları kapsayan standart mAP hesabı). |
-| **Kalibrasyon Eşiği (`tau = 0.7000`)** | KNN/OOD filtresinin bir aday kutuyu "gerçek yaban domuzu" olarak onaylaması için gereken minimum benzerlik eşiğidir (`%95` doğrulama koruma hedefine göre otomatik kalibre edilmiştir). |
-| **Toplam Tahmin Kutusu** | Modelin test setindeki tüm görsellerde `conf >= 0.25` üzerinde ürettiği toplam `wild_boar` kutu sayısıdır (`TP + FP`). |
-| **True Positives (TP)** | Gerçek bir yaban domuzu kutusuyla belirtilen `IoU` eşiği üzerinde doğru eşleşen tahmin sayısıdır (*ne kadar yüksekse o kadar iyi*). |
-| **False Positives (FP)** | Yanlış alarm sayısıdır: arka planı, başka bir hayvanı (keçi/zebra/fil) veya yanlış konumu `wild_boar` olarak işaretleme (*ne kadar düşükse o kadar iyi*). |
-| **False Negatives (FN)** | Modelin tespit edemediği veya filtrenin yanlışlıkla elediği gerçek yaban domuzu sayısıdır (*ne kadar düşükse o kadar iyi*). |
-| **Precision (Kesinlik)** | `TP / (TP + FP)` — Model "yaban domuzu var" dediğinde bunun yüzde kaçının gerçekten yaban domuzu olduğunu ölçer. Yüksek Precision, az yanlış alarm demektir. |
-| **Recall (Duyarlılık)** | `TP / (TP + FN)` — Görsellerdeki tüm gerçek yaban domuzlarının yüzde kaçının yakalanabildiğini ölçer. Yüksek Recall, az domuz kaçırmak demektir. |
-| **F1-Score** | `2 × (Precision × Recall) / (Precision + Recall)` — Precision ve Recall'un harmonik ortalamasıdır; yanlış alarm azaltma ile gerçek domuz yakalama arasındaki genel dengeyi tek skorda özetler. |
-| **mAP@0.5 (`conf >= 0.25`)** | `IoU >= 0.50` eşiğinde, yalnızca gerçek çalışma noktasındaki (`conf >= 0.25`) tahminlerle oluşturulan Precision–Recall eğrisi altındaki alandır (tek sınıfta `AP@50` ile aynıdır). |
-| **mAP@0.5 (`conf = 0.001` standart YOLO)** | Ultralytics/COCO standardına uygun olarak neredeyse tüm aday kutular (`conf = 0.001`) dahil edilerek `IoU = 0.50` eşiğinde hesaplanan ortalama kesinliktir. |
-| **mAP@0.5:0.95 (`conf = 0.001` standart YOLO)** | `IoU = 0.50`'den `0.95`'e kadar `0.05` aralıkla 10 farklı örtüşme eşiğinde hesaplanan `mAP` değerlerinin ortalamasıdır; hem doğru tespiti hem de kutunun nesneye tam oturma hassasiyetini ölçer. |
-| **FP Azalması** | KNN/OOD filtresi uygulandıktan sonra ham modele kıyasla kaç yanlış pozitifin elendiğini ve yüzdesel düşüş oranını gösterir. |
+| **IoU (*Intersection over Union*)** | Tahmin kutusu ile gerçek (GT) kutunun örtüşme oranıdır (`IoU >= 0.50` standart, `IoU >= 0.75` sıkı konum testi). |
+| **Güven Eşiği (`conf`)** | YOLO minimum güven eşiğidir (`conf >= 0.25` gerçek kullanım çalışma noktası; `conf = 0.001` standart mAP hesabı). |
+| **Bonferroni Eşiği (`tau = α/3 = 0.0167`)** | 3-hipotezli Conformal Kesişim-Birleşim Testi'nde (`min(p_open, p_fg, p_sem)`) aile-içi yanlış ret oranını `α = 0.05` altında tutan teorik kabul eşiğidir. |
+| **TP / FP / FN** | Doğru eşleşen tespit (TP), yanlış alarm (FP) ve kaçırılan/elenen gerçek domuz (FN). |
+| **Precision / Recall / F1-Score** | Kesinlik (`TP/(TP+FP)`), duyarlılık (`TP/(TP+FN)`) ve harmonik denge (`2PR/(P+R)`). |
+| **mAP@0.5 / mAP@0.5:0.95** | Tek sınıflı `wild_boar` için Precision–Recall eğrisi altındaki ortalama kesinliktir (`0.50` ve `0.50:0.95` IoU ortalaması). |
